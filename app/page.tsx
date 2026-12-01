@@ -1,11 +1,8 @@
 "use client";
-
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useLanguage, SUPPORTED_LANGUAGES, type Language } from "@/components/LanguageProvider";
-
 type Category = "study" | "gaming" | "calculations" | string;
-
 type User = {
   id: string;
   name: string;
@@ -23,7 +20,6 @@ type User = {
   plan?: string;
   profile?: Record<string, unknown>;
 };
-
 type View =
   | "home" | "enjoy" | "islamic"
   | "study"
@@ -37,7 +33,6 @@ type View =
   | "plan"
   | "premium"
   | "settings";
-
 type SettingsTab =
   | "account"
   | "password"
@@ -46,7 +41,6 @@ type SettingsTab =
   | "notifications"
   | "preferences"
   | "friends";
-
 type Theme = {
   id: string;
   name: string;
@@ -54,7 +48,6 @@ type Theme = {
   second: string;
   premium?: boolean;
 };
-
 const themes: Theme[] = [
   {
     id: "blue",
@@ -182,7 +175,6 @@ const themes: Theme[] = [
     premium: true,
   },
 ];
-
 const icon = {
   key: "🔑",
   study: "📚",
@@ -199,9 +191,7 @@ const icon = {
   fire: "🔥",
   check: "✅",
 };
-
 const characters = ["🤖", "🥷", "🧙", "👾", "🚀"];
-
 /**
  * Owner status is read only from the authenticated /api/auth/me response.
  * Do not infer it from a name, URL parameter, or localStorage value.
@@ -211,14 +201,12 @@ function hasLifetimeOwnerAccess(user: User | null): boolean {
   const role = String(user.role || "").trim().toLowerCase();
   return user.isOwner === true || ["owner", "site_owner", "admin"].includes(role);
 }
-
 function hasPremiumEntitlement(user: User | null): boolean {
   if (!user) return false;
   if (hasLifetimeOwnerAccess(user)) return true;
   const plan = String(user.plan || "").trim().toLowerCase();
   return user.isPremium === true || user.premium === true || ["premium", "pro", "premium_weekly", "premium_monthly", "premium_annual", "pro_weekly", "pro_monthly", "pro_annual"].includes(plan);
 }
-
 const DAILY_QUOTES: { ar: string; en: string }[] = [
   {
     ar: "من سار على الدرب وصل، ومن واصل ساعةً كل يوم بنى مستقبلاً لا يُهزم.",
@@ -249,14 +237,12 @@ const DAILY_QUOTES: { ar: string; en: string }[] = [
     en: "Reviewing what you learn saves exam time and doubles your confidence.",
   },
 ];
-
 function getDayKey(date: Date = new Date()): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
-
 function getDailyQuote(date: Date = new Date()): { ar: string; en: string } {
   const key = getDayKey(date);
   let hash = 0;
@@ -265,7 +251,6 @@ function getDailyQuote(date: Date = new Date()): { ar: string; en: string } {
   }
   return DAILY_QUOTES[hash % DAILY_QUOTES.length];
 }
-
 function DashboardCard({
   title,
   desc,
@@ -299,7 +284,6 @@ function DashboardCard({
     </div>
   );
 }
-
 type OnlineFriendItem = {
   id: string;
   name: string;
@@ -309,7 +293,6 @@ type OnlineFriendItem = {
   blocked?: boolean;
   incoming?: boolean;
 };
-
 function FriendsAndBlockSettingsPanel({ ar, theme }: { ar: boolean; theme?: Theme }) {
   const [friendHandle, setFriendHandle] = useState("");
   const [members, setMembers] = useState<OnlineFriendItem[]>([
@@ -318,7 +301,6 @@ function FriendsAndBlockSettingsPanel({ ar, theme }: { ar: boolean; theme?: Them
     { id: "f-3", name: "Nour", handle: "@nour_99", status: "online", xp: 510, incoming: true },
     { id: "f-4", name: "Tarek", handle: "@tarek_x", status: "offline", xp: 390, blocked: true },
   ]);
-
   function addFriendByHandle() {
     const clean = friendHandle.trim().replace(/^@+/, "");
     if (!clean) return;
@@ -334,19 +316,16 @@ function FriendsAndBlockSettingsPanel({ ar, theme }: { ar: boolean; theme?: Them
     ]);
     setFriendHandle("");
   }
-
   function toggleBlock(id: string) {
     setMembers((prev) =>
       prev.map((m) => (m.id === id ? { ...m, blocked: !m.blocked, incoming: false } : m))
     );
   }
-
   function acceptIncoming(id: string) {
     setMembers((prev) =>
       prev.map((m) => (m.id === id ? { ...m, incoming: false, status: "online" } : m))
     );
   }
-
   return (
     <div className="space-y-4 rounded-2xl border border-white/10 bg-[#030712]/85 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -361,7 +340,6 @@ function FriendsAndBlockSettingsPanel({ ar, theme }: { ar: boolean; theme?: Them
           </div>
         </div>
       </div>
-
       <div className="flex gap-2">
         <input
           type="text"
@@ -378,7 +356,6 @@ function FriendsAndBlockSettingsPanel({ ar, theme }: { ar: boolean; theme?: Them
           {ar ? "إضافة صديق" : "Add Friend"}
         </button>
       </div>
-
       <div className="space-y-2">
         {members.map((m) => (
           <div
@@ -400,7 +377,6 @@ function FriendsAndBlockSettingsPanel({ ar, theme }: { ar: boolean; theme?: Them
                         : ar ? "غير متصل" : "Offline"}
               </span>
             </div>
-
             <div className="flex items-center gap-2">
               {m.incoming && !m.blocked && (
                 <button
@@ -427,7 +403,6 @@ function FriendsAndBlockSettingsPanel({ ar, theme }: { ar: boolean; theme?: Them
     </div>
   );
 }
-
 function OnlineFriendsChallengePanel({ ar, theme }: { ar: boolean; theme?: Theme }) {
   const rivals = [
     { id: "r1", name: "Youssef (@youssef_m)", score: 120 },
@@ -438,9 +413,7 @@ function OnlineFriendsChallengePanel({ ar, theme }: { ar: boolean; theme?: Theme
   const [challengeActive, setChallengeActive] = useState(false);
   const [myScore, setMyScore] = useState(0);
   const [statusMsg, setStatusMsg] = useState("");
-
   const currentRival = rivals.find((r) => r.id === selectedRival) || rivals[0];
-
   function startOnlineChallenge() {
     setChallengeActive(true);
     setMyScore(30);
@@ -450,7 +423,6 @@ function OnlineFriendsChallengePanel({ ar, theme }: { ar: boolean; theme?: Theme
         : `Live online challenge started against ${currentRival.name}! Tap «Score Point» to boost your score.`
     );
   }
-
   function scorePoint() {
     const next = myScore + 45;
     setMyScore(next);
@@ -462,13 +434,11 @@ function OnlineFriendsChallengePanel({ ar, theme }: { ar: boolean; theme?: Theme
       );
     }
   }
-
   return (
     <div className="space-y-4 rounded-2xl border border-cyan-400/20 bg-[#030712]/85 p-4">
       <div className="text-sm font-black text-white">
         {ar ? "تحديات الأصدقاء الأونلاين المباشرة" : "Live Online Friend Challenges"}
       </div>
-
       <div className="flex flex-wrap items-center gap-2">
         <select
           value={selectedRival}
@@ -481,7 +451,6 @@ function OnlineFriendsChallengePanel({ ar, theme }: { ar: boolean; theme?: Theme
             </option>
           ))}
         </select>
-
         <button
           type="button"
           onClick={startOnlineChallenge}
@@ -489,7 +458,6 @@ function OnlineFriendsChallengePanel({ ar, theme }: { ar: boolean; theme?: Theme
         >
           {ar ? "بدء التحدي الأونلاين" : "Start Online Challenge"}
         </button>
-
         {challengeActive && (
           <button
             type="button"
@@ -500,7 +468,6 @@ function OnlineFriendsChallengePanel({ ar, theme }: { ar: boolean; theme?: Theme
           </button>
         )}
       </div>
-
       {challengeActive && (
         <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#081120] px-4 py-2.5 text-xs font-black">
           <span className="text-emerald-300">
@@ -511,35 +478,29 @@ function OnlineFriendsChallengePanel({ ar, theme }: { ar: boolean; theme?: Theme
           </span>
         </div>
       )}
-
       {statusMsg && <div className="text-xs font-bold text-amber-200">{statusMsg}</div>}
     </div>
   );
 }
-
 function TopCenterClock({ ar }: { ar: boolean }) {
   const [now, setNow] = useState<Date>(() => new Date());
-
   useEffect(() => {
     const timer = setInterval(() => {
       setNow(new Date());
     }, 1000);
     return () => clearInterval(timer);
   }, []);
-
   const timeText = now.toLocaleTimeString(ar ? "ar-EG" : "en-US", {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
     hour12: true,
   });
-
   const dateText = now.toLocaleDateString(ar ? "ar-EG" : "en-US", {
     weekday: "short",
     day: "numeric",
     month: "short",
   });
-
   return (
     <div className="pointer-events-none flex flex-col items-center justify-center rounded-2xl border border-cyan-400/25 bg-[#071122]/85 px-4 py-1.5 text-center shadow-[0_0_24px_rgba(34,211,238,0.12)]">
       <span className="font-mono text-sm font-black tracking-wider text-cyan-300 md:text-base" dir="ltr">
@@ -551,7 +512,6 @@ function TopCenterClock({ ar }: { ar: boolean }) {
     </div>
   );
 }
-
 const UI_COPY: Record<
   Language,
   {
@@ -773,55 +733,55 @@ const UI_COPY: Record<
     chooseLanguageTitle: "Elige el idioma del sitio",
   },
 };
-
 export default function HomePage() {
+  const [aiChatInput, setAiChatInput] = useState<string>("");
+  const [aiChatMessages, setAiChatMessages] = useState<Array<{ role: "user" | "assistant"; text: string }>>([
+    {
+      role: "assistant",
+      text: "أهلاً بك في قسم الذكاء الاصطناعي لمِفتاح. اكتب سؤالك أو اطلب شرح درس، فكرة، أو مساعدة في الكود والمذاكرة.",
+    },
+  ]);
+
+  const [islamicTab, setIslamicTab] = useState<"hadiths" | "quran" | "chat">("hadiths");
+  const [hadithSearch, setHadithSearch] = useState<string>("");
+  const [islamicInput, setIslamicInput] = useState<string>("");
+  const [islamicMessages, setIslamicMessages] = useState<Array<{ role: "user" | "assistant"; text: string }>>([
+    { role: "assistant", text: "أهلاً بك في شات المعلم الإسلامي. اسأل عن أي حديث أو معنى أو درس." },
+  ]);
   const { language: ctxLanguage, isArabic, setLanguage } = useLanguage();
   const activeLang: Language = ctxLanguage || (isArabic ? "ar" : "en");
   const t = UI_COPY[activeLang] || UI_COPY.ar;
-
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-
   const [view, setView] = useState<View>("home");
-
   const [settingsTab, setSettingsTab] =
     useState<SettingsTab>("account");
-
   const [menuOpen, setMenuOpen] = useState(false);
-
   const [themeId, setThemeId] = useState("blue");
   const [studyDurationMinutes, setStudyDurationMinutes] = useState(15);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-
   const [character, setCharacter] = useState(0);
-
   async function loadUser() {
     try {
       const response = await fetch("/api/auth/me", {
         cache: "no-store",
       });
-
       const data = await response.json();
-
       if (!response.ok || !data?.user) {
         setUser(null);
         return null;
       }
-
       setUser(data.user);
-
       return data.user as User;
     } catch {
       setUser(null);
       return null;
     }
   }
-
   useEffect(() => {
     loadUser().finally(() => {
       setLoading(false);
     });
-
     try {
       const savedTheme = localStorage.getItem("miftah-theme");
       if (savedTheme && themes.some((item) => item.id === savedTheme)) setThemeId(savedTheme);
@@ -831,31 +791,23 @@ export default function HomePage() {
       if (savedNotifications !== null) setNotificationsEnabled(savedNotifications === "on");
     } catch {}
   }, []);
-
   useEffect(() => {
     const timer = setInterval(() => {
       setCharacter((value) => {
         return (value + 1) % characters.length;
       });
     }, 15000);
-
     return () => clearInterval(timer);
   }, []);
-
   const theme =
     themes.find((item) => item.id === themeId) ||
     themes[0];
-
   const xp = user?.xp ?? 0;
   const isOwner = hasLifetimeOwnerAccess(user);
   const hasPremium = hasPremiumEntitlement(user);
-
   const level = Math.floor(xp / 100) + 1;
-
   const currentXp = xp % 100;
-
   const xpPercent = currentXp;
-
   const rank =
     level >= 20
       ? isArabic
@@ -872,8 +824,6 @@ export default function HomePage() {
       : isArabic
       ? "مبتدئ"
       : "Beginner";
-
-
   async function logout() {
     try {
       const response = await fetch(
@@ -883,20 +833,16 @@ export default function HomePage() {
           cache: "no-store",
         }
       );
-
       if (!response.ok) {
         alert(
           isArabic
             ? "فشل تسجيل الخروج."
             : "Logout failed."
         );
-
         return;
       }
-
       setUser(null);
       setMenuOpen(false);
-
       window.location.replace("/login");
     } catch {
       alert(
@@ -906,31 +852,25 @@ export default function HomePage() {
       );
     }
   }
-
   function startNow() {
     if (!user) {
       window.location.href = "/login";
       return;
     }
-
     if (user.category === "study") {
       setView("study");
       return;
     }
-
     if (user.category === "gaming") {
       setView("gaming");
       return;
     }
-
     if (user.category === "calculations") {
       setView("calculator");
       return;
     }
-
     setView("home");
   }
-
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#030712] text-white">
@@ -946,11 +886,7 @@ export default function HomePage() {
       </main>
     );
   }
-
   if (view === "islamic") {
-    const [islamicTab, setIslamicTab] = useState<"hadiths" | "quran" | "chat">("hadiths");
-    const [hadithSearch, setHadithSearch] = useState<string>("");
-    const [islamicInput, setIslamicInput] = useState<string>("");
     const [islamicMessages, setIslamicMessages] = useState<Array<{ role: "user" | "assistant"; text: string }>>([
       {
         role: "assistant",
@@ -959,14 +895,23 @@ export default function HomePage() {
           : "Welcome to Islamic Teacher Chat. Ask about any hadith, meaning, or lesson.",
       },
     ]);
-
-    const filteredHadiths = (typeof HADITHS_LIST !== "undefined" ? HADITHS_LIST : []).filter((h: any) => {
-      const q = hadithSearch.trim();
-      if (!q) return true;
-      const hay = `${h.title || ""} ${h.text || ""} ${h.narrator || ""} ${h.source || ""}`;
-      return hay.includes(q);
-    });
-
+    
+    const allHadiths = typeof HADITHS_LIST !== "undefined" && Array.isArray(HADITHS_LIST) ? HADITHS_LIST : [];
+    const daySeed = Math.floor(Date.now() / 86400000);
+    const dailyCount = Math.min(8, allHadiths.length);
+    const dailyHadiths: any[] = [];
+    if (dailyCount > 0) {
+      const startOffset = daySeed % allHadiths.length;
+      for (let i = 0; i < dailyCount; i++) {
+        dailyHadiths.push(allHadiths[(startOffset + i) % allHadiths.length]);
+      }
+    }
+    const q = hadithSearch.trim();
+    const visibleHadiths = q
+      ? allHadiths.filter((h: any) =>
+          `${h?.title || ""} ${h?.text || ""} ${h?.narrator || ""} ${h?.source || ""}`.includes(q)
+        )
+      : dailyHadiths;
     return (
       <main dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-[#030712] text-white">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -990,7 +935,6 @@ export default function HomePage() {
               {isArabic ? "← الرئيسية" : "← Home"}
             </button>
           </div>
-
           <div className="mb-6 grid gap-3 sm:grid-cols-3">
             <button
               type="button"
@@ -1004,7 +948,6 @@ export default function HomePage() {
             >
               {isArabic ? "أحاديث" : "Hadiths"}
             </button>
-
             <button
               type="button"
               onClick={() => setIslamicTab("quran")}
@@ -1017,7 +960,6 @@ export default function HomePage() {
             >
               {isArabic ? "القرآن الكريم" : "Holy Quran"}
             </button>
-
             <button
               type="button"
               onClick={() => setIslamicTab("chat")}
@@ -1031,26 +973,24 @@ export default function HomePage() {
               {isArabic ? "شات المعلم" : "Teacher Chat"}
             </button>
           </div>
-
           {islamicTab === "hadiths" && (
             <div className="space-y-4 rounded-[30px] border border-white/10 bg-[#07101f]/95 p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="text-base font-black text-emerald-300">
                   {isArabic
-                    ? `الأحاديث النبوية (${filteredHadiths.length} حديث)`
-                    : `Hadiths (${filteredHadiths.length})`}
+                    ? `أحاديث اليوم (${visibleHadiths.length} أحاديث • تتغير يومياً)`
+                    : `Hadiths (${visibleHadiths.length})`}
                 </div>
                 <input
                   type="text"
-                  value={hadithSearch}
+                  value={typeof hadithSearch === "string" ? hadithSearch : ""}
                   onChange={(e) => setHadithSearch(e.target.value)}
                   placeholder={isArabic ? "ابحث في الأحاديث..." : "Search hadiths..."}
                   className="w-full rounded-2xl border border-white/10 bg-[#030712] px-4 py-2.5 text-xs font-bold text-white outline-none focus:border-emerald-400 sm:w-72"
                 />
               </div>
-
               <div className="max-h-[520px] space-y-3 overflow-y-auto pr-1">
-                {filteredHadiths.map((h: any, idx: number) => (
+                {visibleHadiths.map((h: any, idx: number) => (
                   <div
                     key={h.id ?? idx}
                     className="rounded-2xl border border-white/10 bg-[#030712]/85 p-4"
@@ -1068,20 +1008,18 @@ export default function HomePage() {
               </div>
             </div>
           )}
-
           {islamicTab === "quran" && (
             <div className="rounded-[30px] border border-white/10 bg-[#07101f]/95 p-6">
               <QuranStudioPanel theme={theme} ar={isArabic} />
             </div>
           )}
-
           {islamicTab === "chat" && (
             <div className="space-y-4 rounded-[30px] border border-white/10 bg-[#07101f]/95 p-6">
               <div className="text-base font-black text-emerald-300">
                 {isArabic ? "شات المعلم الإسلامي" : "Islamic Teacher Chat"}
               </div>
               <div className="max-h-[340px] space-y-2.5 overflow-y-auto rounded-2xl border border-white/10 bg-[#030712]/80 p-4">
-                {(islamicMessages || []).map((m: any, idx: number) => (
+                {(typeof islamicMessages !== "undefined" && Array.isArray(islamicMessages) ? islamicMessages : []).map((m: any, idx: number) => (
                   <div
                     key={idx}
                     className={`rounded-xl px-4 py-2.5 text-xs font-bold leading-6 ${
@@ -1097,7 +1035,7 @@ export default function HomePage() {
               <div className="flex gap-2">
                 <input
                   type="text"
-                  value={islamicInput}
+                  value={typeof islamicInput === "string" ? islamicInput : ""}
                   onChange={(e) => setIslamicInput(e.target.value)}
                   placeholder={isArabic ? "اسأل المعلم عن حديث أو حكم أو درس..." : "Ask the teacher..."}
                   className="flex-1 rounded-2xl border border-white/10 bg-[#030712] px-4 py-3 text-xs font-bold text-white outline-none focus:border-emerald-400"
@@ -1130,6 +1068,174 @@ export default function HomePage() {
       </main>
     );
   }
+  if (view === "ai") {
+    const sendAiPrompt = (presetText?: string) => {
+      const prompt = (typeof presetText === "string" ? presetText : aiChatInput).trim();
+      if (!prompt) return;
+
+      const reply = isArabic
+        ? `تمام! بخصوص «${prompt}»:
+1) الفكرة الأساسية: ركّز على الخطوة العملية الأولى وابدأ بتنفيذها مباشرة.
+2) تطبيق سريع: قسّم المهمة لأجزاء صغيرة واضحة وجرّب كل جزء خطوة بخطوة.
+3) لو حابب تفاصيل أكتر أو كود أو شرح مبسّط، اكتبلي نقطة محددة نكمّل فيها.`
+        : `Got it! Regarding "${prompt}":
+1) Core takeaway: start with the clearest actionable first step.
+2) Quick breakdown: split the task into small steps and verify each one.
+3) Ask for code, deeper explanation, or a shorter summary anytime.`;
+
+      setAiChatMessages((prev) => [
+        ...prev,
+        { role: "user", text: prompt },
+        { role: "assistant", text: reply },
+      ]);
+      if (typeof presetText !== "string") {
+        setAiChatInput("");
+      }
+    };
+
+    return (
+      <main dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-[#030712] text-white">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[30px] border border-cyan-400/20 bg-[#07101f]/95 p-6">
+            <div>
+              <div className="text-xs font-black tracking-widest text-cyan-300">MIFTAH AI STUDIO</div>
+              <h1 className="mt-1 text-2xl font-black text-white sm:text-3xl">
+                {isArabic ? "🤖 الذكاء الاصطناعي والشات" : "🤖 AI & Smart Chat"}
+              </h1>
+              <p className="mt-1 text-xs text-slate-400">
+                {isArabic
+                  ? "اسأل الذكاء الاصطناعي في المذاكرة، البرمجة، الأفكار، وتلخيص الدروس بشكل فوري."
+                  : "Chat with AI for studying, coding, ideas, and quick summaries."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setView("home")}
+              className="rounded-2xl border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-black text-white transition hover:bg-white/15"
+            >
+              {isArabic ? "← الرئيسية" : "← Home"}
+            </button>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="space-y-3 rounded-[28px] border border-white/10 bg-[#07101f]/95 p-5 lg:col-span-1">
+              <div className="text-sm font-black text-cyan-300">
+                {isArabic ? "⚡ أوامر سريعة جاهزة" : "⚡ Quick Prompts"}
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  sendAiPrompt(
+                    isArabic
+                      ? "اشرح لي درس جديد بطريقة مبسطة مع أمثلة عملية"
+                      : "Explain a new topic simply with practical examples"
+                  )
+                }
+                className="w-full rounded-2xl border border-cyan-400/20 bg-cyan-500/10 p-3 text-right text-xs font-black text-cyan-100 transition hover:bg-cyan-500/20"
+              >
+                {isArabic ? "📘 شرح درس مبسّط" : "📘 Simple Lesson Explainer"}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  sendAiPrompt(
+                    isArabic
+                      ? "اقترح أفكار إبداعية ومبتكرة لمشروع أو محتوى"
+                      : "Suggest creative ideas for a project or content"
+                  )
+                }
+                className="w-full rounded-2xl border border-purple-400/20 bg-purple-500/10 p-3 text-right text-xs font-black text-purple-100 transition hover:bg-purple-500/20"
+              >
+                {isArabic ? "💡 أفكار إبداعية" : "💡 Creative Ideas"}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  sendAiPrompt(
+                    isArabic
+                      ? "ساعدني في مراجعة كود وحل الأخطاء خطوة بخطوة"
+                      : "Help me review code and fix bugs step by step"
+                  )
+                }
+                className="w-full rounded-2xl border border-emerald-400/20 bg-emerald-500/10 p-3 text-right text-xs font-black text-emerald-100 transition hover:bg-emerald-500/20"
+              >
+                {isArabic ? "🛠️ مراجعة وحل أخطاء الكود" : "🛠️ Code & Bug Helper"}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setAiChatMessages([
+                    {
+                      role: "assistant",
+                      text: isArabic
+                        ? "تم بدء محادثة جديدة. اكتب سؤالك الآن."
+                        : "Started a fresh chat. Type your question now.",
+                    },
+                  ])
+                }
+                className="w-full rounded-2xl border border-white/10 bg-white/5 p-3 text-center text-xs font-black text-slate-300 transition hover:bg-white/10"
+              >
+                {isArabic ? "🧹 مسح الشات" : "🧹 Clear Chat"}
+              </button>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-[28px] border border-white/10 bg-[#07101f]/95 p-5 lg:col-span-2">
+              <div className="mb-4 max-h-[420px] space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-[#030712]/85 p-4">
+                {aiChatMessages.map((msg, i) => (
+                  <div
+                    key={i}
+                    className={`whitespace-pre-line rounded-2xl px-4 py-3 text-xs font-bold leading-7 ${
+                      msg.role === "user"
+                        ? "bg-cyan-500/20 text-cyan-100"
+                        : "border border-white/10 bg-white/5 text-slate-100"
+                    }`}
+                  >
+                    <div className="mb-1 text-[10px] font-black uppercase tracking-wider opacity-70">
+                      {msg.role === "user"
+                        ? isArabic
+                          ? "أنت"
+                          : "You"
+                        : isArabic
+                        ? "مساعد مِفتاح AI"
+                        : "Miftah AI"}
+                    </div>
+                    {msg.text}
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={aiChatInput}
+                  onChange={(e) => setAiChatInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      sendAiPrompt();
+                    }
+                  }}
+                  placeholder={
+                    isArabic
+                      ? "اكتب رسالتك للذكاء الاصطناعي هنا..."
+                      : "Type your message to AI here..."
+                  }
+                  className="flex-1 rounded-2xl border border-white/15 bg-[#030712] px-4 py-3 text-xs font-bold text-white outline-none focus:border-cyan-400"
+                />
+                <button
+                  type="button"
+                  onClick={() => sendAiPrompt()}
+                  className="rounded-2xl bg-cyan-400 px-5 py-3 text-xs font-black text-slate-950 transition hover:bg-cyan-300"
+                >
+                  {isArabic ? "إرسال" : "Send"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main
@@ -1150,7 +1256,6 @@ export default function HomePage() {
             opacity: 0.18,
           }}
         />
-
         <div
           className="absolute -right-40 top-[30%] h-[520px] w-[520px] rounded-full blur-[150px]"
           style={{
@@ -1158,10 +1263,8 @@ export default function HomePage() {
             opacity: 0.12,
           }}
         />
-
         <div className="absolute inset-0 grid-bg opacity-30" />
       </div>
-
       <header className="relative z-50 mx-auto flex max-w-7xl items-center justify-between px-5 py-6 lg:px-10">
         <button
           onClick={() => {
@@ -1177,7 +1280,6 @@ export default function HomePage() {
             height={48}
             className="h-12 w-12 rounded-2xl object-cover shadow-xl"
           />
-
           <div className="text-start">
             <div
               className="text-xl font-black"
@@ -1187,17 +1289,14 @@ export default function HomePage() {
             >
               مِفتاح
             </div>
-
             <div className="text-[9px] font-bold tracking-[.25em] text-slate-500">
               YOUR WORLD STARTS HERE
             </div>
           </div>
         </button>
-
         <div className="flex flex-1 justify-center px-2">
           <TopCenterClock ar={isArabic} />
         </div>
-
         <div className="relative">
           <button
             onClick={() =>
@@ -1214,22 +1313,18 @@ export default function HomePage() {
             >
               {user?.name.charAt(0).toUpperCase()}
             </div>
-
             <div className="hidden text-start sm:block">
               <div className="text-xs font-black">
                 {user?.name ?? ""}
               </div>
-
               <div className="text-[10px] text-slate-500">
                 {user?.username ?? ""}
               </div>
             </div>
-
             <span>
               {menuOpen ? "▲" : "▼"}
             </span>
           </button>
-
           {menuOpen && (
                 <div
                   dir={isArabic ? "rtl" : "ltr"}
@@ -1244,7 +1339,6 @@ export default function HomePage() {
                       Lv.{level} • {xp} XP
                     </span>
                   </div>
-
                   <div className="space-y-1.5">
                     <button
                       type="button"
@@ -1258,7 +1352,6 @@ export default function HomePage() {
                       <span>{isArabic ? "👤 الحساب والإعدادات" : "👤 Account & Settings"}</span>
                       <span>›</span>
                     </button>
-
                     <button
                       type="button"
                       onClick={() => {
@@ -1271,7 +1364,6 @@ export default function HomePage() {
                       <span>{isArabic ? "🎨 الثيمات" : "🎨 Themes"}</span>
                       <span>›</span>
                     </button>
-
                     <button
                       type="button"
                       onClick={() => {
@@ -1283,7 +1375,6 @@ export default function HomePage() {
                       <span>{isArabic ? "🌐 اللغة (English)" : "🌐 Language (العربية)"}</span>
                       <span>↻</span>
                     </button>
-
                     <button
                       type="button"
                       onClick={() => {
@@ -1296,7 +1387,6 @@ export default function HomePage() {
                       <span>›</span>
                     </button>
                   </div>
-
                   <button
                     type="button"
                     onClick={() => {
@@ -1311,7 +1401,6 @@ export default function HomePage() {
               )}
         </div>
       </header>
-
       <div className="relative z-10 mx-auto max-w-7xl px-5 pb-20 lg:px-10">
         {view === "home" && (
           <div className="space-y-8">
@@ -1333,7 +1422,6 @@ export default function HomePage() {
                     >
                       {t.homeBadge}
                     </span>
-
                     <span className="rounded-full border border-cyan-400/35 bg-cyan-500/10 px-4 py-1 text-xs font-black text-cyan-300">
                       {user?.role === "teacher"
                         ? (isArabic ? "الرتبة: معلم 👨‍🏫" : "Rank: Teacher 👨‍🏫")
@@ -1344,20 +1432,17 @@ export default function HomePage() {
                         : (isArabic ? "الرتبة: طالب 🎓" : "Rank: Student 🎓")}
                     </span>
                   </div>
-
                   <h1 className="bg-gradient-to-l from-white via-cyan-100 to-cyan-300 bg-clip-text text-3xl font-black text-transparent md:text-4xl">
                     {isArabic
                       ? `أهلاً بك يا ${user?.name || "بطل"} 👋`
                       : `Welcome back, ${user?.name || "Champion"} 👋`}
                   </h1>
-
                   <p className="max-w-2xl text-sm leading-7 text-slate-300 md:text-base">
                     {isArabic
                       ? "واجهة مرتبة وسريعة: ادخل على أي قسم دراسي أو ترفيهي، أو عدّل اسمك وباسووردك ورتبتك من الإعدادات بكل سهولة."
                       : "Clean and fast hub: jump into any study or gaming section, or manage your name, password, and rank in Settings."}
                   </p>
                 </div>
-
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="rounded-2xl border border-white/10 bg-black/40 px-5 py-3.5 text-center backdrop-blur">
                     <div className="text-[11px] font-bold tracking-wider text-slate-400">
@@ -1367,7 +1452,6 @@ export default function HomePage() {
                       {Number(user?.xp) || 0}
                     </div>
                   </div>
-
                   <button
                     type="button"
                     onClick={() => setView("review")}
@@ -1378,7 +1462,6 @@ export default function HomePage() {
                   >
                     {t.examsBtn}
                   </button>
-
                   <button
                     type="button"
                     onClick={() => setView("settings")}
@@ -1389,7 +1472,6 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
-
             <div>
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-xl font-black text-white">
@@ -1399,7 +1481,6 @@ export default function HomePage() {
                   {t.pickSection}
                 </span>
               </div>
-
               <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                 <DashboardCard
                   icon={icon.study}
@@ -1408,7 +1489,6 @@ export default function HomePage() {
                   onClick={() => setView("study")}
                   theme={theme}
                 />
-
                 <DashboardCard
                   icon={icon.gaming}
                   title={t.gamingTitle}
@@ -1416,7 +1496,6 @@ export default function HomePage() {
                   onClick={() => setView("gaming")}
                   theme={theme}
                 />
-
                 <DashboardCard
                   icon={icon.calculator}
                   title={t.calcTitle}
@@ -1424,7 +1503,6 @@ export default function HomePage() {
                   onClick={() => setView("calculator")}
                   theme={theme}
                 />
-
                 <DashboardCard
                   icon="🕌"
                   title={t.islamicTitle}
@@ -1432,7 +1510,6 @@ export default function HomePage() {
                   onClick={() => setView("islamic")}
                   theme={theme}
                 />
-
                 <DashboardCard
                   icon="✝️"
                   title={t.christianTitle}
@@ -1440,7 +1517,6 @@ export default function HomePage() {
                   onClick={() => setView("christian")}
                   theme={theme}
                 />
-
                 <DashboardCard
                   icon="📚"
                   title={t.booksTitle}
@@ -1466,7 +1542,6 @@ export default function HomePage() {
                 </p>
               </div>
             </div>
-
             <div className="rounded-3xl border border-cyan-400/20 bg-[#071120]/90 p-6 shadow-[0_0_40px_rgba(34,211,238,0.08)]">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-black text-cyan-300">
@@ -1482,7 +1557,6 @@ export default function HomePage() {
             </div>
           </div>
         )}
-
         {view === "study" && (
           <StudyView
             theme={theme}
@@ -1492,7 +1566,6 @@ export default function HomePage() {
             durationMinutes={studyDurationMinutes}
           />
         )}
-
         {view === "gaming" && (
           <GamingView
             theme={theme}
@@ -1501,7 +1574,6 @@ export default function HomePage() {
             reloadUser={loadUser}
           />
         )}
-
         {view === "calculator" && (
           <CalculatorView
             theme={theme}
@@ -1509,27 +1581,22 @@ export default function HomePage() {
             go={setView}
           />
         )}
-
-        {view === "ai" && (
+        {(view as string) === "ai" && (
           <AIView
             theme={theme}
             ar={isArabic}
             go={setView}
           />
         )}
-
                 {(view as string) === "islamic" && (
           <ReligionAndBooksSection mode="islamic" theme={theme} ar={isArabic} go={setView} />
         )}
-
         {view === "christian" && (
           <ReligionAndBooksSection mode="christian" theme={theme} ar={isArabic} go={setView} />
         )}
-
         {view === "books" && (
           <ReligionAndBooksSection mode="books" theme={theme} ar={isArabic} go={setView} />
         )}
-
         {view === "review" && (
           <ReviewView
             theme={theme}
@@ -1538,7 +1605,6 @@ export default function HomePage() {
             reloadUser={loadUser}
           />
         )}
-
         {view === "plan" && (
           <PlanView
             theme={theme}
@@ -1547,7 +1613,6 @@ export default function HomePage() {
             notifications={notificationsEnabled}
           />
         )}
-
         {view === "premium" && (
           <PremiumView
             theme={theme}
@@ -1559,7 +1624,6 @@ export default function HomePage() {
             level={level}
           />
         )}
-
         {view === "settings" && (
           <SettingsView
             theme={theme}
@@ -1572,7 +1636,6 @@ export default function HomePage() {
             themeId={themeId}
             setThemeId={(value) => {
               setThemeId(value);
-
               try {
                 localStorage.setItem(
                   "miftah-theme",
@@ -1595,16 +1658,13 @@ export default function HomePage() {
             go={setView}
           />
         )}
-
       </div>
     </main>
   );
 }
-
 /* =========================================================
    STUDY
 ========================================================= */
-
 function StudyView({
   theme,
   ar,
@@ -1620,71 +1680,52 @@ function StudyView({
 }) {
   const [studyMode, setStudyMode] = useState<"choose" | "time">("choose");
   const SESSION_SECONDS = durationMinutes * 60;
-
   const [seconds, setSeconds] =
     useState(SESSION_SECONDS);
-
   const [running, setRunning] =
     useState(false);
-
   const [startedAt, setStartedAt] =
     useState<number | null>(null);
-
   const [sessionId, setSessionId] =
     useState<string | null>(null);
-
   const [finished, setFinished] =
     useState(false);
-
   const [starting, setStarting] =
     useState(false);
-
   const [saving, setSaving] =
     useState(false);
-
   const [taskId, setTaskId] =
     useState(1);
-
   const [task, setTask] = useState({
     title: "جلسة تركيز",
     description:
       "ذاكر أو اقرأ أو راجع درسك للمدة اللي اخترتها بدون تشتت.",
   });
-
   useEffect(() => {
     if (!running || !startedAt) return;
-
     const timer = setInterval(() => {
       const elapsed = Math.floor(
         (Date.now() - startedAt) / 1000
       );
-
       const remaining = Math.max(
         0,
         SESSION_SECONDS - elapsed
       );
-
       setSeconds(remaining);
-
       if (remaining <= 0) {
         setRunning(false);
       }
     }, 250);
-
     return () => clearInterval(timer);
   }, [running, startedAt, SESSION_SECONDS]);
-
   const minutes = Math.floor(seconds / 60)
     .toString()
     .padStart(2, "0");
-
   const secs = (seconds % 60)
     .toString()
     .padStart(2, "0");
-
   async function startSession() {
     if (starting || running) return;
-
     setStarting(true);
     try {
       const response = await fetch("/api/study/session", {
@@ -1694,12 +1735,10 @@ function StudyView({
         body: JSON.stringify({ action: "start", taskId, durationMinutes }),
       });
       const data = await response.json();
-
       if (!response.ok || !data?.sessionId || !data?.startedAt) {
         alert(data?.error || (ar ? "تعذر بدء جلسة المذاكرة." : "Could not start the study session."));
         return;
       }
-
       setSessionId(data.sessionId);
       setStartedAt(Number(data.startedAt));
       setSeconds(SESSION_SECONDS);
@@ -1711,7 +1750,6 @@ function StudyView({
       setStarting(false);
     }
   }
-
   async function resetSession() {
     const oldSessionId = sessionId;
     setRunning(false);
@@ -1721,7 +1759,6 @@ function StudyView({
     setFinished(false);
     setSaving(false);
     setStudyMode("choose");
-
     if (oldSessionId) {
       try {
         await fetch("/api/study/session", {
@@ -1735,7 +1772,6 @@ function StudyView({
       }
     }
   }
-
   async function finish() {
     if (
       saving ||
@@ -1745,9 +1781,7 @@ function StudyView({
     ) {
       return;
     }
-
     setSaving(true);
-
     try {
       const response = await fetch(
         "/api/study/session",
@@ -1762,20 +1796,15 @@ function StudyView({
           }),
         }
       );
-
       const data = await response.json();
-
       if (!response.ok) {
         alert(
           data?.error ||
             "لسه وقت الجلسة مخلصش."
         );
-
         return;
       }
-
       setFinished(true);
-
       if (data?.task) {
         setTaskId(data.task.id);
         setTask({
@@ -1784,15 +1813,12 @@ function StudyView({
             data.task.description,
         });
       }
-
       await reloadUser();
-
       alert(
         ar
           ? "🎉 ممتاز! خلصت جلسة المذاكرة وحصلت على +10 XP."
           : "🎉 Great! Study session completed. +10 XP."
       );
-
       resetSession();
     } catch {
       alert(
@@ -1804,7 +1830,6 @@ function StudyView({
       setSaving(false);
     }
   }
-
   return (
     <PageShell
       title={ar ? "الدراسة" : "Study"}
@@ -1841,7 +1866,6 @@ function StudyView({
               ? `جلسة التركيز — ${durationMinutes} دقيقة`
               : `Focus session — ${durationMinutes} minutes`}
           </div>
-
           <div
             className="mt-8 text-7xl font-black tracking-wider"
             style={{
@@ -1852,7 +1876,6 @@ function StudyView({
           >
             {minutes}:{secs}
           </div>
-
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             {!running && seconds === SESSION_SECONDS && !sessionId && (
               <button
@@ -1867,9 +1890,6 @@ function StudyView({
                 {starting ? "⏳ جاري بدء الجلسة..." : "▶️ ابدأ الجلسة"}
               </button>
             )}
-
-
-
             <button
               onClick={resetSession}
               className="rounded-2xl border border-white/10 px-7 py-4 font-bold"
@@ -1878,20 +1898,16 @@ function StudyView({
             </button>
           </div>
         </div>
-
         <div className="rounded-[32px] border border-white/10 bg-white/[0.03] p-8">
           <div className="text-5xl">
             {icon.study}
           </div>
-
           <h2 className="mt-5 text-3xl font-black">
             {task.title}
           </h2>
-
           <p className="mt-4 leading-8 text-slate-400">
             {task.description}
           </p>
-
           <div
             className="mt-6 rounded-2xl border p-4 text-sm font-bold"
             style={{
@@ -1906,7 +1922,6 @@ function StudyView({
               ? `🔒 لازم تستنى ${minutes}:${secs} قبل إنهاء المهمة.`
               : "🔓 الوقت خلص! تقدر تنهي المهمة الآن."}
           </div>
-
           <button
             onClick={finish}
             disabled={
@@ -1935,16 +1950,13 @@ function StudyView({
     </PageShell>
   );
 }
-
 /* =========================================================
    GAMING
 ========================================================= */
-
 type GamingQuestion = {
   q: string;
   answers: string[];
 };
-
 function GamingView({
   theme,
   ar,
@@ -1962,7 +1974,6 @@ function GamingView({
   const [answers, setAnswers] = useState<number[]>([]);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ score: number; total: number; xpAdded: number } | null>(null);
-
   async function startChallenge() {
     if (loading) return;
     setLoading(true);
@@ -1989,7 +2000,6 @@ function GamingView({
       setLoading(false);
     }
   }
-
   async function finishChallenge() {
     if (!sessionId || loading || answers.some((answer) => answer < 0)) {
       alert(ar ? "جاوب على كل الأسئلة أولًا." : "Answer every question first.");
@@ -2017,7 +2027,6 @@ function GamingView({
       setLoading(false);
     }
   }
-
   return (
     <PageShell
       title={ar ? "الألعاب" : "Gaming"}
@@ -2038,7 +2047,6 @@ function GamingView({
           </button>
         </div>
       )}
-
       {stage === "playing" && (
         <div className="space-y-5">
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 font-bold">
@@ -2062,7 +2070,6 @@ function GamingView({
           </button>
         </div>
       )}
-
       {stage === "result" && result && (
         <div className="mx-auto max-w-xl rounded-[32px] border border-white/10 bg-white/[0.03] p-8 text-center">
           <div className="text-7xl">🏆</div>
@@ -2078,11 +2085,9 @@ function GamingView({
     </PageShell>
   );
 }
-
 /* =========================================================
    CALCULATOR
 ========================================================= */
-
 function CalculatorView({
   theme,
   ar,
@@ -2094,29 +2099,24 @@ function CalculatorView({
 }) {
   const [display, setDisplay] =
     useState("0");
-
   function press(value: string) {
     if (value === "C") {
       setDisplay("0");
       return;
     }
-
     if (value === "=") {
       try {
         const result = Function(
           `"use strict"; return (${display})`
         )();
-
         setDisplay(
           String(result)
         );
       } catch {
         setDisplay("Error");
       }
-
       return;
     }
-
     if (
       display === "0" ||
       display === "Error"
@@ -2124,13 +2124,11 @@ function CalculatorView({
       setDisplay(value);
       return;
     }
-
     setDisplay(
       (current) =>
         current + value
     );
   }
-
   const buttons = [
     "7",
     "8",
@@ -2150,7 +2148,6 @@ function CalculatorView({
     "+",
     "=",
   ];
-
   return (
     <PageShell
       title={
@@ -2173,7 +2170,6 @@ function CalculatorView({
             {display}
           </div>
         </div>
-
         <div className="mt-4 grid grid-cols-4 gap-3">
           {buttons.map((button) => (
             <button
@@ -2197,11 +2193,9 @@ function CalculatorView({
     </PageShell>
   );
 }
-
 /* =========================================================
    AI
 ========================================================= */
-
 function AIView({
   theme,
   ar,
@@ -2213,7 +2207,6 @@ function AIView({
 }) {
   const [message, setMessage] =
     useState("");
-
   const [messages, setMessages] =
     useState<
       {
@@ -2221,10 +2214,8 @@ function AIView({
         text: string;
       }[]
     >([]);
-
   const [loading, setLoading] =
     useState(false);
-
   async function send() {
     if (
       !message.trim() ||
@@ -2232,10 +2223,8 @@ function AIView({
     ) {
       return;
     }
-
     const text =
       message.trim();
-
     setMessages((old) => [
       ...old,
       {
@@ -2243,10 +2232,8 @@ function AIView({
         text,
       },
     ]);
-
     setMessage("");
     setLoading(true);
-
     try {
       const response = await fetch(
         "/api/ai",
@@ -2263,17 +2250,14 @@ function AIView({
           }),
         }
       );
-
       const data =
         await response.json();
-
       if (!response.ok) {
         throw new Error(
           data?.error ||
             "AI request failed"
         );
       }
-
       setMessages((old) => [
         ...old,
         {
@@ -2302,7 +2286,6 @@ function AIView({
       setLoading(false);
     }
   }
-
   return (
     <PageShell
       title={ar ? "مِفتاح AI" : "Miftah AI"}
@@ -2326,12 +2309,10 @@ function AIView({
           >
             {icon.ai}
           </div>
-
           <div>
             <div className="font-black">
               مِفتاح AI
             </div>
-
             <div className="text-xs text-green-400">
               ●{" "}
               {ar
@@ -2340,7 +2321,6 @@ function AIView({
             </div>
           </div>
         </div>
-
         <div className="h-[420px] space-y-3 overflow-y-auto p-5">
           {messages.length ===
             0 && (
@@ -2348,11 +2328,9 @@ function AIView({
               <div className="text-7xl">
                 {icon.ai}
               </div>
-
               <h2 className="mt-5 text-3xl font-black">
                 أهلًا! أنا مِفتاح
               </h2>
-
               <p className="mt-3 text-slate-500">
                 {ar
                   ? "اكتب سؤالك وأنا هحاول أساعدك."
@@ -2360,7 +2338,6 @@ function AIView({
               </p>
             </div>
           )}
-
           {messages.map(
             (item, index) => (
               <div
@@ -2385,13 +2362,11 @@ function AIView({
               </div>
             )
           )}
-
           {loading && (
             <div className="text-sm text-slate-500">
               مِفتاح بيفكر...
             </div>
           )}
-
         </div>
         <div className="border-t border-white/10 p-4">
           <div className="flex gap-3">
@@ -2416,7 +2391,6 @@ function AIView({
                   : "Type your question..."
               }
             />
-
             <button
               onClick={send}
               disabled={loading}
@@ -2434,17 +2408,14 @@ function AIView({
     </PageShell>
   );
 }
-
 /* =========================================================
    REVIEW
 ========================================================= */
-
 type ExamSubject = "math" | "science" | "arabic" | "english" | "social" | "computer" | "islamic" | "christian";
 type ExamDifficulty = "easy" | "medium" | "hard";
 type EducationStage = "primary" | "preparatory" | "secondary";
 type ExamQuestion = { id: string; q: string; answers: string[] };
 type ExamResult = { score: number; total: number; passed: boolean; xpAwarded: number; xp: number };
-
 const examSubjects: { id: ExamSubject; ar: string; en: string; emoji: string; descriptionAr: string; descriptionEn: string }[] = [
   { id: "math", ar: "الرياضيات", en: "Mathematics", emoji: "➗", descriptionAr: "حساب ومسائل وتفكير منطقي", descriptionEn: "Arithmetic, problems and logic" },
   { id: "science", ar: "العلوم", en: "Science", emoji: "🧪", descriptionAr: "الجسم والطبيعة والطاقة", descriptionEn: "Nature, the body and energy" },
@@ -2455,7 +2426,6 @@ const examSubjects: { id: ExamSubject; ar: string; en: string; emoji: string; de
   { id: "islamic", ar: "الدين الإسلامي", en: "Islamic Studies", emoji: "🕌", descriptionAr: "القرآن والعقيدة والعبادات والسيرة", descriptionEn: "Quran, creed, worship and biography" },
   { id: "christian", ar: "الدين المسيحي", en: "Christian Studies", emoji: "✝️", descriptionAr: "الكتاب المقدس والتعاليم والقيم والمناسبات", descriptionEn: "Scripture, teachings, values and feasts" },
 ];
-
 function ReviewView({
   theme,
   ar,
@@ -2485,13 +2455,11 @@ function ReviewView({
   const [loadingExam, setLoadingExam] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<ExamResult | null>(null);
-
   const difficultyConfig: Record<ExamDifficulty, { ar: string; en: string; count: number; color: string }> = {
     easy: { ar: "سهل", en: "Easy", count: 15, color: "#22c55e" },
     medium: { ar: "متوسط", en: "Medium", count: 20, color: "#f59e0b" },
     hard: { ar: "صعب", en: "Hard", count: 25, color: "#ef4444" },
   };
-
   async function beginExam(nextDifficulty: ExamDifficulty) {
     if (!subject || loadingExam) return;
     setDifficulty(nextDifficulty);
@@ -2527,7 +2495,6 @@ function ReviewView({
       setLoadingExam(false);
     }
   }
-
   async function nextQuestion() {
     if (selectedAnswer === null || submitting || !examId) return;
     const submitted = [...answers, selectedAnswer];
@@ -2537,7 +2504,6 @@ function ReviewView({
       setSelectedAnswer(null);
       return;
     }
-
     setSubmitting(true);
     try {
       const response = await fetch("/api/exams", {
@@ -2560,7 +2526,6 @@ function ReviewView({
       setSubmitting(false);
     }
   }
-
   function resetExam() {
     setStage("subjects");
     setSubject(null);
@@ -2572,10 +2537,8 @@ function ReviewView({
     setAnswers([]);
     setResult(null);
   }
-
   const selectedSubject = examSubjects.find((item) => item.id === subject);
   const activeQuestion = questions[questionIndex];
-
   return (
     <PageShell
       title={ar ? "الاختبارات" : "Exams"}
@@ -2639,7 +2602,6 @@ function ReviewView({
           </div>
         </>
       )}
-
       {stage === "difficulty" && selectedSubject && (
         <div className="mx-auto max-w-3xl rounded-[32px] border border-white/10 bg-[#091221] p-7 sm:p-9">
           <button onClick={() => setStage("subjects")} className="rounded-xl border border-white/10 px-4 py-2 text-sm font-bold text-slate-300">{ar ? "← رجوع للمواد" : "← Back to subjects"}</button>
@@ -2661,7 +2623,6 @@ function ReviewView({
           <p className="mt-5 text-xs leading-6 text-slate-500">{ar ? "الأسئلة والاختيارات بتتغيّر عشوائيًا. ما تخرجش من الامتحان قبل ما تسلّم إجاباتك." : "Questions and answer options are randomized. Submit your answers before leaving the exam."}</p>
         </div>
       )}
-
       {stage === "exam" && activeQuestion && difficulty && (
         <div className="mx-auto max-w-3xl rounded-[32px] border border-white/10 bg-[#091221] p-7 sm:p-9">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2679,7 +2640,6 @@ function ReviewView({
           <button onClick={nextQuestion} disabled={selectedAnswer === null || submitting} className="mt-7 w-full rounded-2xl px-6 py-4 font-black text-white transition disabled:opacity-40" style={{ background: `linear-gradient(135deg,${theme.accent},${theme.second})` }}>{submitting ? (ar ? "جاري التصحيح..." : "Grading...") : questionIndex === questions.length - 1 ? (ar ? "تسليم الامتحان وتصحيحه ✅" : "Submit and grade ✅") : (ar ? "السؤال التالي ←" : "Next question →")}</button>
         </div>
       )}
-
       {stage === "result" && result && (
         <div className="mx-auto max-w-2xl rounded-[32px] border border-white/10 bg-[#091221] p-8 text-center sm:p-12">
           <div className="text-7xl">{result.passed ? "🏆" : "📚"}</div>
@@ -2693,11 +2653,9 @@ function ReviewView({
     </PageShell>
   );
 }
-
 /* =========================================================
    PLAN
 ========================================================= */
-
 function PlanView({
   theme,
   ar,
@@ -2711,10 +2669,8 @@ function PlanView({
 }) {
   const [wake, setWake] =
     useState("07:00");
-
   const [sleep, setSleep] =
     useState("22:00");
-
   const [schedule, setSchedule] =
     useState<
       {
@@ -2722,7 +2678,6 @@ function PlanView({
         title: string;
       }[]
     >([]);
-
   const generate = () => {
     const items = [
       {
@@ -2750,22 +2705,18 @@ function PlanView({
         title: "🌙 نوم",
       },
     ];
-
     setSchedule(items);
-
     localStorage.setItem(
       "miftah_schedule",
       JSON.stringify(items)
     );
   };
-
   useEffect(() => {
     try {
       const saved =
         localStorage.getItem(
           "miftah_schedule"
         );
-
       if (saved) {
         setSchedule(
           JSON.parse(saved)
@@ -2773,7 +2724,6 @@ function PlanView({
       }
     } catch {}
   }, []);
-
   function askNotification() {
     if (
       "Notification" in window &&
@@ -2783,7 +2733,6 @@ function PlanView({
       Notification.requestPermission();
     }
   }
-
   useEffect(() => {
     if (
       !notifications ||
@@ -2791,12 +2740,10 @@ function PlanView({
     ) {
       return;
     }
-
     const timer =
       setInterval(() => {
         const now =
           new Date();
-
         const current =
           `${String(
             now.getHours()
@@ -2809,14 +2756,12 @@ function PlanView({
             2,
             "0"
           )}`;
-
         const item =
           schedule.find(
             (entry) =>
               entry.time ===
               current
           );
-
         if (
           item &&
           "Notification" in
@@ -2829,14 +2774,12 @@ function PlanView({
           );
         }
       }, 60000);
-
     return () =>
       clearInterval(timer);
   }, [
     schedule,
     notifications,
   ]);
-
   return (
     <PageShell
       title={
@@ -2858,11 +2801,9 @@ function PlanView({
           <h2 className="text-2xl font-black">
             {icon.rocket} إنشاء جدول
           </h2>
-
           <label className="mt-6 block font-bold">
             وقت الصحيان
           </label>
-
           <input
             type="time"
             value={wake}
@@ -2873,11 +2814,9 @@ function PlanView({
             }
             className="mt-2 w-full rounded-2xl border border-white/10 bg-black/20 p-4"
           />
-
           <label className="mt-5 block font-bold">
             وقت النوم
           </label>
-
           <input
             type="time"
             value={sleep}
@@ -2888,7 +2827,6 @@ function PlanView({
             }
             className="mt-2 w-full rounded-2xl border border-white/10 bg-black/20 p-4"
           />
-
           <button
             onClick={generate}
             className="mt-7 w-full rounded-2xl py-4 font-black text-white"
@@ -2899,7 +2837,6 @@ function PlanView({
           >
             إنشاء الجدول
           </button>
-
           <button
             onClick={
               askNotification
@@ -2909,12 +2846,10 @@ function PlanView({
             🔔 تفعيل إشعارات المتصفح
           </button>
         </div>
-
         <div className="rounded-[32px] border border-white/10 bg-white/[0.03] p-7">
           <h2 className="text-2xl font-black">
             📅 جدول اليوم
           </h2>
-
           <div className="mt-6 space-y-3">
             {schedule.length ===
             0 ? (
@@ -2939,7 +2874,6 @@ function PlanView({
                     >
                       {item.time}
                     </div>
-
                     <div className="font-bold">
                       {item.title}
                     </div>
@@ -2953,11 +2887,9 @@ function PlanView({
     </PageShell>
   );
 }
-
 /* =========================================================
    PREMIUM / PRO
 ========================================================= */
-
 type PremiumPlan = {
   id: string;
   nameAr: string;
@@ -2968,7 +2900,6 @@ type PremiumPlan = {
   featuresAr: string[];
   featuresEn: string[];
 };
-
 const premiumPlans: PremiumPlan[] = [
   { id: "premium-weekly", nameAr: "Premium أسبوعي", nameEn: "Weekly Premium", tier: "premium", periodAr: "أسبوع", periodEn: "1 week", featuresAr: ["مميزات Premium بحسب تفعيل الحساب", "ثيمات Premium", "تجربة بدون إعلانات مدفوعة داخل الواجهة"], featuresEn: ["Premium features assigned to the account", "Premium themes", "Premium UI access"] },
   { id: "premium-monthly", nameAr: "Premium شهري", nameEn: "Monthly Premium", tier: "premium", periodAr: "شهر", periodEn: "1 month", featuresAr: ["مميزات Premium بحسب تفعيل الحساب", "ثيمات Premium", "إدارة الاشتراك بعد ربط الدفع"], featuresEn: ["Premium account features", "Premium themes", "Subscription management after payment is connected"] },
@@ -2977,7 +2908,6 @@ const premiumPlans: PremiumPlan[] = [
   { id: "pro-monthly", nameAr: "Pro شهري", nameEn: "Monthly Pro", tier: "pro", periodAr: "شهر", periodEn: "1 month", featuresAr: ["كل مميزات Premium", "حدود AI أعلى عند دعمها من السيرفر", "تطبيق خصم Pro الموثق بالحساب"], featuresEn: ["All Premium features", "Higher AI limits when enforced by the server", "Apply the account's verified Pro discount"] },
   { id: "pro-annual", nameAr: "Pro سنوي", nameEn: "Annual Pro", tier: "pro", periodAr: "سنة", periodEn: "1 year", featuresAr: ["كل مميزات Premium", "حدود AI أعلى عند دعمها من السيرفر", "تطبيق خصم Pro الموثق بالحساب"], featuresEn: ["All Premium features", "Higher AI limits when enforced by the server", "Apply the account's verified Pro discount"] },
 ];
-
 function PremiumView({
   theme,
   ar,
@@ -2997,7 +2927,6 @@ function PremiumView({
 }) {
   const rawDiscount = Number(user.premiumDiscount ?? 0);
   const proDiscount = Number.isFinite(rawDiscount) ? Math.max(0, Math.floor(rawDiscount)) : 0;
-
   return (
     <PageShell
       title={ar ? "Premium و Pro" : "Premium & Pro"}
@@ -3045,7 +2974,6 @@ function PremiumView({
           </div>
         )}
       </section>
-
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {premiumPlans.map((plan) => (
           <article key={plan.id} className="flex flex-col rounded-[28px] border border-white/10 bg-[#091221]/95 p-6 transition hover:-translate-y-1 hover:border-white/20">
@@ -3074,18 +3002,15 @@ function PremiumView({
           </article>
         ))}
       </div>
-
       <p className="mt-6 text-xs leading-6 text-slate-500">
         {ar ? "تنبيه: تفعيل Premium داخل الصفحة وحده لا يمنح API الذكاء الاصطناعي أو الخادم صلاحيات إضافية. نحتاج تعديل ملفات السيرفر للتحقق من المالك والخطة وحدود الاستخدام، ثم ربط بوابة دفع قبل البيع." : "Note: UI access alone does not grant AI/API entitlements. Server routes must verify owner, plan, and usage limits, and a payment provider must be integrated before selling subscriptions."}
       </p>
     </PageShell>
   );
 }
-
 /* =========================================================
    SETTINGS
 ========================================================= */
-
 function SettingsView({
   theme,
   ar,
@@ -3131,7 +3056,6 @@ function SettingsView({
   const [dailyGoal, setDailyGoal] = useState("30");
   const [focusReminders, setFocusReminders] = useState(true);
   const [animations, setAnimations] = useState(true);
-
   useEffect(() => {
     try {
       const savedGoal = localStorage.getItem("miftah-daily-goal");
@@ -3144,7 +3068,6 @@ function SettingsView({
       // Keep safe defaults if browser storage is unavailable.
     }
   }, []);
-
   async function saveProfile() {
     if (saving) return;
     setSaving(true);
@@ -3167,7 +3090,6 @@ function SettingsView({
       setSaving(false);
     }
   }
-
   async function changePassword() {
     if (passwordSaving) return;
     if (!currentPassword || !newPassword || !confirmPassword) {
@@ -3186,7 +3108,6 @@ function SettingsView({
       alert(ar ? "اختار كلمة مرور جديدة مختلفة." : "Choose a different new password.");
       return;
     }
-
     setPasswordSaving(true);
     try {
       const response = await fetch("/api/auth/change-password", {
@@ -3210,7 +3131,6 @@ function SettingsView({
       setPasswordSaving(false);
     }
   }
-
   function savePreference(key: "dailyGoal" | "focusReminders" | "animations", value: string | boolean) {
     try {
       const storageKey = key === "dailyGoal" ? "miftah-daily-goal" : key === "focusReminders" ? "miftah-focus-reminders" : "miftah-animations";
@@ -3219,7 +3139,6 @@ function SettingsView({
       alert(ar ? "تعذر حفظ الإعداد على هذا المتصفح." : "Could not save this preference in the browser.");
     }
   }
-
   const settingTabs: [SettingsTab, string, string, string][] = [
     ["account", icon.user, "الحساب", "Account"],
     ["password", "🔐", "كلمة المرور والأمان", "Password & Security"],
@@ -3228,7 +3147,6 @@ function SettingsView({
     ["notifications", icon.notifications, "الإشعارات", "Notifications"],
     ["preferences", "✨", "تفضيلات مِفتاح", "Miftah Preferences"],
   ];
-
   return (
     <PageShell
       title={ar ? "الإعدادات" : "Settings"}
@@ -3245,7 +3163,6 @@ function SettingsView({
             </button>
           ))}
         </aside>
-
         <div className="rounded-[32px] border border-white/10 bg-[#091221] p-6 sm:p-7">
           {tab === "account" && (
             <>
@@ -3263,7 +3180,6 @@ function SettingsView({
               <button onClick={logout} className="mt-6 block rounded-2xl border border-red-500/20 bg-red-500/5 px-7 py-4 font-black text-red-400">🚪 {ar ? "تسجيل الخروج" : "Log out"}</button>
             </>
           )}
-
           {tab === "password" && (
             <>
               <div className="flex items-center gap-4"><div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/10 text-3xl">🔐</div><div><h2 className="text-3xl font-black">{ar ? "تغيير كلمة المرور" : "Change password"}</h2><p className="mt-1 text-sm text-slate-400">{ar ? "تأكد من كلمة المرور الحالية قبل حفظ الجديدة." : "Verify your current password before saving a new one."}</p></div></div>
@@ -3277,7 +3193,6 @@ function SettingsView({
               <button onClick={changePassword} disabled={passwordSaving || !currentPassword || !newPassword || !confirmPassword} className="mt-7 w-full rounded-2xl px-7 py-4 font-black text-white disabled:cursor-not-allowed disabled:opacity-40" style={{ background: `linear-gradient(135deg,${theme.accent},${theme.second})` }}>{passwordSaving ? (ar ? "جاري تغيير كلمة المرور..." : "Changing password...") : (ar ? "🔒 حفظ كلمة المرور الجديدة" : "🔒 Save new password")}</button>
             </>
           )}
-
           {tab === "themes" && (
             <>
               <h2 className="text-3xl font-black">{ar ? "الثيمات" : "Themes"}</h2>
@@ -3296,11 +3211,8 @@ function SettingsView({
               </div>
             </>
           )}
-
           {tab === "friends" && <FriendsAndBlockSettingsPanel theme={theme} ar={ar} />}
-
           {tab === "friends" && <OnlineFriendsChallengePanel theme={theme} ar={ar} />}
-
       {tab === "language" && (
         <div className="space-y-4 rounded-3xl border border-white/10 bg-[#081120]/90 p-6">
           <div className="text-base font-black text-cyan-300">
@@ -3345,7 +3257,6 @@ function SettingsView({
           </div>
         </div>
       )}
-
       {false && (
             <>
               <h2 className="text-3xl font-black">{ar ? "لغة مِفتاح" : "Miftah language"}</h2>
@@ -3360,14 +3271,12 @@ function SettingsView({
               </div>
             </>
           )}
-
           {tab === "notifications" && (
             <div>
               <h2 className="text-3xl font-black">{ar ? "الإشعارات" : "Notifications"}</h2>
               <div className="mt-6 rounded-3xl border border-white/10 bg-white/[0.03] p-6"><div className="text-xl font-black">🔔 {ar ? "تنبيهات جدول المذاكرة" : "Study plan reminders"}</div><p className="mt-2 leading-7 text-slate-400">{ar ? "قسم الإشعارات جاهز لربط تنبيهات المتصفح وجدولك لاحقًا." : "The notifications area is ready to connect to browser reminders and your schedule."}</p><div className="mt-4 font-bold" style={{ color: notifications ? theme.accent : "#64748b" }}>{notifications ? (ar ? "مفعلة في إعدادات الواجهة" : "Enabled in the interface") : (ar ? "موقفة" : "Off")}</div></div>
             </div>
           )}
-
           {tab === "preferences" && (
             <>
               <h2 className="text-3xl font-black">{ar ? "تفضيلات مِفتاح" : "Miftah preferences"}</h2>
@@ -3390,11 +3299,9 @@ function SettingsView({
     </PageShell>
   );
 }
-
 /* =========================================================
    PAGE SHELL
 ========================================================= */
-
 function PageShell({
   title,
   subtitle,
@@ -3420,7 +3327,6 @@ function PageShell({
       >
         {ar ? "← الرئيسية" : "← Home"}
       </button>
-
       <div className="mb-8 mt-10">
         <div
           className="text-xs font-black tracking-[.3em]"
@@ -3430,23 +3336,17 @@ function PageShell({
         >
           MIFTAH
         </div>
-
         <h1 className="mt-2 text-5xl font-black">
           {title}
         </h1>
-
         <p className="mt-3 text-lg text-slate-500">
           {subtitle}
         </p>
       </div>
-
       {children}
     </section>
   );
 }
-
-
-
 type HadithsItem = {
   id: number;
   topic: string;
@@ -3454,7 +3354,6 @@ type HadithsItem = {
   source: string;
   meaning: string;
 };
-
 type QuranSurahItem = {
   number: number;
   name: string;
@@ -3462,13 +3361,11 @@ type QuranSurahItem = {
   summary: string;
   sampleVerses: string[];
 };
-
 type LessonChatMessage = {
   id: string;
   role: "user" | "assistant";
   text: string;
 };
-
 const HADITHS_LIST: HadithsItem[] = [
   {
     id: 1,
@@ -3595,7 +3492,6 @@ const HADITHS_LIST: HadithsItem[] = [
     };
   }),
 ];;
-
 const QURAN_SURAHS: QuranSurahItem[] = [
   {
     number: 1,
@@ -3674,7 +3570,6 @@ const QURAN_SURAHS: QuranSurahItem[] = [
     ],
   },
 ];
-
 function buildSmartLessonExplanation(params: {
   track: "islamic" | "christian";
   question: string;
@@ -3692,12 +3587,10 @@ function buildSmartLessonExplanation(params: {
     params.lessonNumber ? `الدرس رقم: ${params.lessonNumber}` : "",
     params.bookName ? `الكتاب: ${params.bookName}` : "",
   ].filter(Boolean);
-
   const metaLine = metaParts.length > 0 ? metaParts.join(" • ") : "بيانات الدرس غير محددة بعد (يمكنك إضافتها في أي وقت)";
   const contextLine = params.lessonInfo.trim()
     ? `معلومات إضافية عن الدرس: ${params.lessonInfo.trim()}`
     : "لم تُضف معلومات إضافية عن مكان أو موضوع الدرس، فسنشرح الفكرة العامة والسؤال مباشرة.";
-
   return [
     `${teacherTitle} يشرح لك (${trackName}):`,
     `📌 ${metaLine}`,
@@ -3718,7 +3611,6 @@ function buildSmartLessonExplanation(params: {
     "💡 لو تحب، اكتب لي اسم الدرس أو فقرة منه أو سؤالك المحدد عشان أشرحه لك بالتفصيل وأعمل لك أسئلة مراجعة عليه.",
   ].join("\n");
 }
-
 function ReligionAndBooksSection({
   mode,
   theme,
@@ -3731,12 +3623,13 @@ function ReligionAndBooksSection({
   go: (view: View) => void;
 }) {
   // حالة قسم الدين الإسلامي (أحاديث / قرآن كريم / شات المعلم)
-  const [islamicTab, setIslamicTab] = useState<"hadiths" | "quran" | "chat">("hadiths");
-  const [hadithSearch, setHadithSearch] = useState<string>("");
   const [selectedSurahNum, setSelectedSurahNum] = useState<number>(1);
-
   // بيانات الشرح المشتركة للشات في الإسلامي والمسيحي
   const [gradeYear, setGradeYear] = useState<string>("");
+  const [islamicTab, setIslamicTab] = useState<"hadiths" | "quran" | "chat">("hadiths");
+  const [hadithSearch, setHadithSearch] = useState<string>("");
+  const [islamicInput, setIslamicInput] = useState<string>("");
+  const [islamicMessages, setIslamicMessages] = useState<Array<{ role: "user" | "assistant"; text: string }>>([{ role: "assistant", text: "أهلاً بك في شات المعلم الإسلامي. اسأل عن أي حديث أو معنى أو درس." }]);
   const [term, setTerm] = useState<string>("");
   const [lessonNumber, setLessonNumber] = useState<string>("");
   const [bookName, setBookName] = useState<string>("");
@@ -3753,16 +3646,13 @@ function ReligionAndBooksSection({
           : "أهلاً بك يا بطل! أنا هنا لأشرح لك الدروس وأذاكر معك. اكتب سؤالك أو اسم الدرس، وحدد السنة الدراسية والتيرم ورقم الدرس واسم الكتاب أو أي معلومة عن مكان الدرس لأشرحه لك خطوة بخطوة.",
     },
   ]);
-
   // حالة قسم الكتب (المرحلة + المادة + الصف)
   const [selectedStage, setSelectedStage] = useState<"primary" | "prep" | "secondary">("primary");
   const [selectedSubject, setSelectedSubject] = useState<string>(mode === "christian" ? "christian" : "islamic");
   const [selectedGrade, setSelectedGrade] = useState<string>("1");
-
   const stageGrades = selectedStage === "primary" ? ["1", "2", "3", "4", "5", "6"] : ["1", "2", "3"];
   const stageLabelAr = selectedStage === "primary" ? "ابتدائي" : selectedStage === "prep" ? "إعدادي" : "ثانوي";
   const stageLabelEn = selectedStage === "primary" ? "Primary" : selectedStage === "prep" ? "Preparatory" : "Secondary";
-
   const bookSubjects = [
     { id: "islamic", label: ar ? "الدين الإسلامي" : "Islamic Studies", bookTitle: ar ? "كتاب التربية الدينية الإسلامية - منهج السنة الحالية" : "Islamic Education Book - Current Curriculum", pdfUrl: "https://moe.gov.eg" },
     { id: "christian", label: ar ? "الدين المسيحي" : "Christian Studies", bookTitle: ar ? "كتاب التربية الدينية المسيحية - منهج السنة الحالية" : "Christian Education Book - Current Curriculum", pdfUrl: "https://moe.gov.eg" },
@@ -3771,30 +3661,24 @@ function ReligionAndBooksSection({
     { id: "science", label: ar ? "العلوم" : "Science", bookTitle: ar ? "كتاب العلوم - منهج السنة الحالية" : "Science Book - Current Curriculum", pdfUrl: "https://moe.gov.eg" },
     { id: "english", label: ar ? "اللغة الإنجليزية" : "English", bookTitle: ar ? "كتاب اللغة الإنجليزية - منهج السنة الحالية" : "English Book - Current Curriculum", pdfUrl: "https://moe.gov.eg" },
   ];
-
   const activeBook = bookSubjects.find((b) => b.id === selectedSubject) || bookSubjects[0];
   const activeSurah = QURAN_SURAHS.find((s) => s.number === selectedSurahNum) || QURAN_SURAHS[0];
-
   const filteredHadiths = HADITHS_LIST.filter((h) => {
     const q = hadithSearch.trim();
     if (!q) return true;
     return h.topic.includes(q) || h.text.includes(q) || h.meaning.includes(q) || h.source.includes(q);
   });
-
   async function handleSendLessonChat(track: "islamic" | "christian") {
     const trimmed = chatInput.trim();
     if (!trimmed || chatSending) return;
-
     const userMsg: LessonChatMessage = {
       id: `u-${Date.now()}`,
       role: "user",
       text: trimmed,
     };
-
     setChatMessages((prev) => [...prev, userMsg]);
     setChatInput("");
     setChatSending(true);
-
     const promptWithContext = [
       track === "islamic" ? "اشرح لي في مادة الدين الإسلامي:" : "اشرح لي في مادة الدين المسيحي:",
       gradeYear ? `السنة الدراسية: ${gradeYear}` : "",
@@ -3806,7 +3690,6 @@ function ReligionAndBooksSection({
     ]
       .filter(Boolean)
       .join("\n");
-
     let replyText = "";
     try {
       const res = await fetch("/api/ai", {
@@ -3827,7 +3710,6 @@ function ReligionAndBooksSection({
     } catch {
       // نستخدم الشرح الذكي المدمج كبديل موثوق
     }
-
     if (!replyText) {
       replyText = buildSmartLessonExplanation({
         track,
@@ -3839,17 +3721,14 @@ function ReligionAndBooksSection({
         lessonInfo,
       });
     }
-
     const assistantMsg: LessonChatMessage = {
       id: `a-${Date.now() + 1}`,
       role: "assistant",
       text: replyText,
     };
-
     setChatMessages((prev) => [...prev, assistantMsg]);
     setChatSending(false);
   }
-
   function renderLessonChatBox(track: "islamic" | "christian") {
     return (
       <div className="space-y-5 rounded-3xl border border-cyan-400/20 bg-[#081120]/90 p-5 shadow-[0_0_40px_rgba(34,211,238,0.08)] md:p-6">
@@ -3879,7 +3758,6 @@ function ReligionAndBooksSection({
             className="rounded-2xl border border-white/10 bg-[#030712] px-4 py-3 text-sm font-bold text-white outline-none focus:border-cyan-400/50"
           />
         </div>
-
         <input
           value={lessonInfo}
           onChange={(e) => setLessonInfo(e.target.value)}
@@ -3890,7 +3768,6 @@ function ReligionAndBooksSection({
           }
           className="w-full rounded-2xl border border-white/10 bg-[#030712] px-4 py-3 text-sm font-bold text-white outline-none focus:border-cyan-400/50"
         />
-
         <div className="max-h-[420px] space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-black/35 p-4">
           {chatMessages.map((msg) => (
             <div
@@ -3913,7 +3790,6 @@ function ReligionAndBooksSection({
             </div>
           )}
         </div>
-
         <div className="flex gap-3">
           <input
             value={chatInput}
@@ -3943,7 +3819,6 @@ function ReligionAndBooksSection({
       </div>
     );
   }
-
   if (mode === "islamic") {
     return (
       <PageShell
@@ -3971,7 +3846,6 @@ function ReligionAndBooksSection({
             >
               {ar ? "أحاديث" : "Hadiths"}
             </button>
-
             <button
               type="button"
               onClick={() => setIslamicTab("quran")}
@@ -3984,7 +3858,6 @@ function ReligionAndBooksSection({
             >
               {ar ? "القرآن الكريم" : "Holy Quran"}
             </button>
-
             <button
               type="button"
               onClick={() => setIslamicTab("chat")}
@@ -3998,15 +3871,12 @@ function ReligionAndBooksSection({
               {ar ? "شات المعلم" : "Teacher Chat"}
             </button>
           </div>
-
           {islamicTab === "quran" && <QuranStudioPanel theme={theme} ar={ar} />}
-
           {islamicTab === "chat" && renderLessonChatBox("islamic")}
         </div>
       </PageShell>
     );
   }
-
   if (mode === "christian") {
     return (
       <PageShell
@@ -4024,12 +3894,10 @@ function ReligionAndBooksSection({
       </PageShell>
     );
   }
-
   const titleText = ar ? "الكتب الدراسية" : "Books Library";
   const subtitleText = ar
     ? "اختر المرحلة والمادة ثم الصف الدراسي لعرض الكتاب وتحميله أو طباعته."
     : "Choose stage, subject, and grade to view, download, or print the book.";
-
   return (
     <PageShell title={titleText} subtitle={subtitleText} theme={theme} ar={ar} go={go}>
       <div className="space-y-6">
@@ -4051,7 +3919,6 @@ function ReligionAndBooksSection({
                 <option value="secondary">{ar ? "المرحلة الثانوية" : "Secondary Stage"}</option>
               </select>
             </label>
-
             <label className="block font-bold">
               {ar ? "اختر المادة" : "Choose Subject"}
               <select
@@ -4066,7 +3933,6 @@ function ReligionAndBooksSection({
                 ))}
               </select>
             </label>
-
             <label className="block font-bold">
               {ar ? "اختر الصف الدراسي" : "Choose Grade"}
               <select
@@ -4082,7 +3948,6 @@ function ReligionAndBooksSection({
               </select>
             </label>
           </div>
-
           <div className="mt-6 rounded-2xl border border-white/10 bg-black/30 p-5">
             <div className="text-lg font-black text-cyan-300">
               {activeBook.bookTitle} — {ar ? `الصف ${selectedGrade} ${stageLabelAr}` : `Grade ${selectedGrade} (${stageLabelEn})`}
@@ -4123,21 +3988,17 @@ function ReligionAndBooksSection({
     </PageShell>
   );
 }
-
-
 type QuranSurahInfo = {
   number: number;
   name: string;
   englishName: string;
   numberOfAyahs: number;
 };
-
 type QuranAyahItem = {
   numberInSurah: number;
   text: string;
   audio?: string;
 };
-
 const QURAN_RECITERS: { id: string; labelAr: string; labelEn: string; edition: string }[] = [
   { id: "husary", labelAr: "محمود خليل الحصري", labelEn: "Al-Husary", edition: "ar.husary" },
   { id: "minshawi", labelAr: "محمد صديق المنشاوي", labelEn: "Al-Minshawi", edition: "ar.minshawi" },
@@ -4146,7 +4007,6 @@ const QURAN_RECITERS: { id: string; labelAr: string; labelEn: string; edition: s
   { id: "ajamy", labelAr: "أحمد بن علي العجمي", labelEn: "Ahmed Al-Ajamy", edition: "ar.ahmedajamy" },
   { id: "banna", labelAr: "محمود علي البنا", labelEn: "Mahmoud Ali Al-Banna", edition: "ar.mahmoudalialbanna" },
 ];
-
 const FALLBACK_SURAHS: QuranSurahInfo[] = [
   { number: 1, name: "الفاتحة", englishName: "Al-Fatiha", numberOfAyahs: 7 },
   { number: 2, name: "البقرة", englishName: "Al-Baqarah", numberOfAyahs: 286 },
@@ -4161,7 +4021,6 @@ const FALLBACK_SURAHS: QuranSurahInfo[] = [
   { number: 113, name: "الفلق", englishName: "Al-Falaq", numberOfAyahs: 5 },
   { number: 114, name: "الناس", englishName: "An-Nas", numberOfAyahs: 6 },
 ];
-
 function normalizeArabicRecitation(input: string): string {
   return input
     .replace(/[\u064B-\u065F\u0670]/g, "")
@@ -4172,7 +4031,6 @@ function normalizeArabicRecitation(input: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
-
 function QuranStudioPanel({ theme, ar }: { theme: Theme; ar: boolean }) {
   return null;
 }
@@ -4181,15 +4039,11 @@ type FriendEntry = {
   handle: string;
   status: "friend" | "incoming" | "blocked";
 };
-
-
 type ChallengeGradeResult = {
   score: number;
   maxScore: number;
   feedback: string;
 };
-
-
 type EnjoyTrack = {
   id: string;
   title: string;
@@ -4197,14 +4051,12 @@ type EnjoyTrack = {
   vibe: string;
   url: string;
 };
-
 type MemoryCard = {
   idx: number;
   symbol: string;
   revealed: boolean;
   matched: boolean;
 };
-
 const DEFAULT_ENJOY_TRACKS: EnjoyTrack[] = [
   {
     id: "t1",
@@ -4228,7 +4080,6 @@ const DEFAULT_ENJOY_TRACKS: EnjoyTrack[] = [
     url: "https://cdn.pixabay.com/download/audio/2023/03/28/audio_2734527684.mp3?filename=arcade-game-loop-140749.mp3",
   },
 ];
-
 function EnjoySection({
   theme,
   ar,
@@ -4240,13 +4091,11 @@ function EnjoySection({
 }) {
   const [enjoyTab, setEnjoyTab] = useState<"games" | "music">("games");
   const [activeGame, setActiveGame] = useState<"reflex" | "memory" | "math" | "pattern">("reflex");
-
   // 1. لعبة ردود الأفعال والسرعة (Neon Reflex Arena)
   const [reflexScore, setReflexScore] = useState<number>(0);
   const [reflexTime, setReflexTime] = useState<number>(20);
   const [reflexRunning, setReflexRunning] = useState<boolean>(false);
   const [targetCell, setTargetCell] = useState<number>(4);
-
   useEffect(() => {
     if (!reflexRunning) return;
     if (reflexTime <= 0) {
@@ -4258,14 +4107,12 @@ function EnjoySection({
     }, 1000);
     return () => clearInterval(timer);
   }, [reflexRunning, reflexTime]);
-
   function startReflexGame() {
     setReflexScore(0);
     setReflexTime(20);
     setTargetCell(Math.floor(Math.random() * 9));
     setReflexRunning(true);
   }
-
   function hitReflexCell(cellIdx: number) {
     if (!reflexRunning) return;
     if (cellIdx === targetCell) {
@@ -4277,13 +4124,11 @@ function EnjoySection({
       setReflexScore((s) => Math.max(0, s - 3));
     }
   }
-
   // 2. لعبة الذاكرة الذكية (Cyber Memory Match)
   const memorySymbols = ["⚡", "🔥", "🎮", "👑", "💎", "🚀"];
   const [memoryCards, setMemoryCards] = useState<MemoryCard[]>(() => buildShuffledMemory());
   const [flippedIndices, setFlippedIndices] = useState<number[]>([]);
   const [memoryMoves, setMemoryMoves] = useState<number>(0);
-
   function buildShuffledMemory(): MemoryCard[] {
     const doubled = [...memorySymbols, ...memorySymbols];
     for (let i = doubled.length - 1; i > 0; i--) {
@@ -4297,23 +4142,19 @@ function EnjoySection({
       matched: false,
     }));
   }
-
   function resetMemoryGame() {
     setMemoryCards(buildShuffledMemory());
     setFlippedIndices([]);
     setMemoryMoves(0);
   }
-
   function handleFlipCard(idx: number) {
     if (flippedIndices.length >= 2) return;
     const card = memoryCards[idx];
     if (!card || card.revealed || card.matched) return;
-
     const updated = memoryCards.map((c) => (c.idx === idx ? { ...c, revealed: true } : c));
     const nextFlipped = [...flippedIndices, idx];
     setMemoryCards(updated);
     setFlippedIndices(nextFlipped);
-
     if (nextFlipped.length === 2) {
       setMemoryMoves((m) => m + 1);
       const [firstIdx, secondIdx] = nextFlipped;
@@ -4340,13 +4181,11 @@ function EnjoySection({
       }
     }
   }
-
   // 3. لعبة الحساب السريع (Speed Math Rush)
   const [mathProblem, setMathProblem] = useState<{ q: string; ans: number }>(() => makeMathQuestion());
   const [mathInput, setMathInput] = useState<string>("");
   const [mathScore, setMathScore] = useState<number>(0);
   const [mathFeedback, setMathFeedback] = useState<string>("");
-
   function makeMathQuestion(): { q: string; ans: number } {
     const a = Math.floor(Math.random() * 18) + 2;
     const b = Math.floor(Math.random() * 14) + 2;
@@ -4357,7 +4196,6 @@ function EnjoySection({
     const smallB = Math.floor(Math.random() * 9) + 2;
     return { q: `${smallA} × ${smallB}`, ans: smallA * smallB };
   }
-
   function submitMathAnswer(e: any) {
     e?.preventDefault?.();
     const numeric = Number(mathInput.trim());
@@ -4375,20 +4213,17 @@ function EnjoySection({
     setMathInput("");
     setMathProblem(makeMathQuestion());
   }
-
   // 4. لعبة الأنماط والتركيز (Pattern & Focus Blitz)
   const patternPool = ["🔵", "🟣", "🟢", "🟡", "🔴"];
   const [patternTarget, setPatternTarget] = useState<string>("🟣");
   const [patternGrid, setPatternGrid] = useState<string[]>(() => makePatternGrid("🟣"));
   const [patternScore, setPatternScore] = useState<number>(0);
-
   function makePatternGrid(target: string): string[] {
     const arr = Array.from({ length: 8 }, () => patternPool[Math.floor(Math.random() * patternPool.length)]);
     const randPos = Math.floor(Math.random() * 8);
     arr[randPos] = target;
     return arr;
   }
-
   function pickPatternSymbol(sym: string) {
     if (sym === patternTarget) {
       setPatternScore((s) => s + 10);
@@ -4399,7 +4234,6 @@ function EnjoySection({
     setPatternTarget(nextTarget);
     setPatternGrid(makePatternGrid(nextTarget));
   }
-
   // مشغل الأغاني والمقاطع الصوتية (Enjoy Music & Audio Player)
   const [tracks, setTracks] = useState<EnjoyTrack[]>(DEFAULT_ENJOY_TRACKS);
   const [currentTrackIdx, setCurrentTrackIdx] = useState<number>(0);
@@ -4407,15 +4241,12 @@ function EnjoySection({
   const [customUrl, setCustomUrl] = useState<string>("");
   const [audioVolume, setAudioVolume] = useState<number>(0.8);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.volume = audioVolume;
     }
   }, [audioVolume, currentTrackIdx, enjoyTab]);
-
   const currentTrack = tracks[currentTrackIdx] || tracks[0];
-
   function addCustomTrack() {
     const cleanUrl = customUrl.trim();
     if (!cleanUrl) return;
@@ -4431,7 +4262,6 @@ function EnjoySection({
     setCustomTitle("");
     setCustomUrl("");
   }
-
   function handleLocalAudioFile(e: any) {
     const file = e?.target?.files?.[0];
     if (!file) return;
@@ -4446,9 +4276,7 @@ function EnjoySection({
     setTracks((prev) => [newItem, ...prev]);
     setCurrentTrackIdx(0);
   }
-
   const matchedMemoryCount = memoryCards.filter((c) => c.matched).length;
-
   return (
     <PageShell
       title={ar ? "استمتاع — ألعاب وأغاني" : "Enjoy — Games & Music"}
@@ -4475,7 +4303,6 @@ function EnjoySection({
           >
             {ar ? "🎮 مكتبة الألعاب (4 ألعاب)" : "🎮 Games Hub (4 Games)"}
           </button>
-
           <button
             type="button"
             onClick={() => setEnjoyTab("music")}
@@ -4489,7 +4316,6 @@ function EnjoySection({
             {ar ? "🎵 الأغاني والمقاطع الصوتية" : "🎵 Music & Audio Lounge"}
           </button>
         </div>
-
         {enjoyTab === "games" && (
           <div className="space-y-5">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -4514,7 +4340,6 @@ function EnjoySection({
                 </button>
               ))}
             </div>
-
             {activeGame === "reflex" && (
               <div className="space-y-4 rounded-3xl border border-white/10 bg-[#081120]/90 p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -4543,7 +4368,6 @@ function EnjoySection({
                     </button>
                   </div>
                 </div>
-
                 <div className="mx-auto grid max-w-md grid-cols-3 gap-3">
                   {Array.from({ length: 9 }).map((_, idx) => {
                     const activeTarget = reflexRunning && idx === targetCell;
@@ -4566,7 +4390,6 @@ function EnjoySection({
                 </div>
               </div>
             )}
-
             {activeGame === "memory" && (
               <div className="space-y-4 rounded-3xl border border-white/10 bg-[#081120]/90 p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -4589,7 +4412,6 @@ function EnjoySection({
                     {ar ? "خلط كروت جديدة" : "Shuffle Cards"}
                   </button>
                 </div>
-
                 <div className="mx-auto grid max-w-lg grid-cols-4 gap-3">
                   {memoryCards.map((card) => {
                     const showFace = card.revealed || card.matched;
@@ -4612,7 +4434,6 @@ function EnjoySection({
                 </div>
               </div>
             )}
-
             {activeGame === "math" && (
               <div className="space-y-4 rounded-3xl border border-white/10 bg-[#081120]/90 p-6">
                 <div className="flex items-center justify-between">
@@ -4623,7 +4444,6 @@ function EnjoySection({
                     {ar ? `النقاط: ${mathScore}` : `Score: ${mathScore}`}
                   </div>
                 </div>
-
                 <form onSubmit={submitMathAnswer} className="mx-auto flex max-w-md flex-col gap-3 sm:flex-row">
                   <div className="flex items-center justify-center rounded-2xl border border-white/15 bg-[#030712] px-5 py-3 text-xl font-black text-white">
                     {mathProblem.q} = ?
@@ -4643,13 +4463,11 @@ function EnjoySection({
                     {ar ? "تحقق" : "Check"}
                   </button>
                 </form>
-
                 {mathFeedback && (
                   <div className="text-center text-xs font-bold text-emerald-300">{mathFeedback}</div>
                 )}
               </div>
             )}
-
             {activeGame === "pattern" && (
               <div className="space-y-4 rounded-3xl border border-white/10 bg-[#081120]/90 p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -4660,7 +4478,6 @@ function EnjoySection({
                     {ar ? `النقاط: ${patternScore}` : `Score: ${patternScore}`}
                   </div>
                 </div>
-
                 <div className="mx-auto grid max-w-md grid-cols-4 gap-3">
                   {patternGrid.map((sym, idx) => (
                     <button
@@ -4677,7 +4494,6 @@ function EnjoySection({
             )}
           </div>
         )}
-
         {enjoyTab === "music" && (
           <div className="space-y-5 rounded-3xl border border-white/10 bg-[#081120]/90 p-6">
             <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#030712] p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -4686,10 +4502,8 @@ function EnjoySection({
                 <div className="text-base font-black text-white">{currentTrack?.title}</div>
                 <div className="text-xs text-slate-400">{currentTrack?.artist}</div>
               </div>
-
               <audio ref={audioRef} controls src={currentTrack?.url} className="h-10 w-full sm:w-80" />
             </div>
-
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex gap-2">
                 <button
@@ -4709,7 +4523,6 @@ function EnjoySection({
                   {ar ? "⏭ التالي" : "⏭ Next"}
                 </button>
               </div>
-
               <label className="flex items-center gap-2 text-xs font-bold text-slate-300">
                 <span>{ar ? "الصوت:" : "Volume:"}</span>
                 <input
@@ -4722,7 +4535,6 @@ function EnjoySection({
                 />
               </label>
             </div>
-
             <div className="grid gap-3 sm:grid-cols-3">
               <input
                 value={customTitle}
@@ -4751,7 +4563,6 @@ function EnjoySection({
                 </label>
               </div>
             </div>
-
             <div className="space-y-2">
               {tracks.map((tr, idx) => {
                 const active = idx === currentTrackIdx;
@@ -4786,9 +4597,6 @@ function EnjoySection({
     </PageShell>
   );
 }
-
-
-
 function UnifiedAccountSettings({
   user,
   setUser,
@@ -4809,14 +4617,12 @@ function UnifiedAccountSettings({
   const [statusMsg, setStatusMsg] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [saving, setSaving] = useState<boolean>(false);
-
   const roles = [
     { id: "student", label: ar ? "طالب 🎓" : "Student 🎓", category: "study" },
     { id: "teacher", label: ar ? "معلم 👨‍🏫" : "Teacher 👨‍🏫", category: "study" },
     { id: "gaming", label: ar ? "لاعب Gaming 🎮" : "Gaming 🎮", category: "gaming" },
     { id: "calculations", label: ar ? "خبير حسابات 🧮" : "Calculations 🧮", category: "calculations" },
   ];
-
   async function saveProfileAndRank() {
     setStatusMsg("");
     setErrorMsg("");
@@ -4856,7 +4662,6 @@ function UnifiedAccountSettings({
       setSaving(false);
     }
   }
-
   async function updatePassword() {
     setStatusMsg("");
     setErrorMsg("");
@@ -4891,6 +4696,8 @@ function UnifiedAccountSettings({
     }
   }
 
+  
+
   return (
     <PageShell
       title={ar ? "إعدادات الحساب والرتبة" : "Account & Rank Settings"}
@@ -4914,12 +4721,10 @@ function UnifiedAccountSettings({
             {errorMsg}
           </div>
         )}
-
         <div className="rounded-3xl border border-white/10 bg-[#081120]/90 p-6 space-y-5">
           <div className="text-lg font-black text-cyan-300">
             {ar ? "الاسم والرتبة" : "Name & Rank"}
           </div>
-
           <label className="block">
             <span className="mb-2 block text-sm font-bold">
               {ar ? "الاسم الظاهر" : "Display Name"}
@@ -4931,7 +4736,6 @@ function UnifiedAccountSettings({
               className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3.5 text-white outline-none focus:border-cyan-400"
             />
           </label>
-
           <div>
             <div className="mb-2 text-sm font-bold">
               {ar ? "اختر رتبتك الحالية" : "Select Rank"}
@@ -4956,7 +4760,6 @@ function UnifiedAccountSettings({
               })}
             </div>
           </div>
-
           <button
             type="button"
             disabled={saving}
@@ -4967,12 +4770,10 @@ function UnifiedAccountSettings({
             {saving ? (ar ? "جاري الحفظ..." : "Saving...") : (ar ? "حفظ الاسم والرتبة" : "Save Name & Rank")}
           </button>
         </div>
-
         <div className="rounded-3xl border border-white/10 bg-[#081120]/90 p-6 space-y-4">
           <div className="text-lg font-black text-purple-300">
             {ar ? "تغيير كلمة المرور" : "Change Password"}
           </div>
-
           <label className="block">
             <span className="mb-2 block text-sm font-bold">
               {ar ? "كلمة المرور الحالية" : "Current Password"}
@@ -4985,7 +4786,6 @@ function UnifiedAccountSettings({
               placeholder="••••••••"
             />
           </label>
-
           <label className="block">
             <span className="mb-2 block text-sm font-bold">
               {ar ? "كلمة المرور الجديدة" : "New Password"}
@@ -4998,7 +4798,6 @@ function UnifiedAccountSettings({
               placeholder="••••••••"
             />
           </label>
-
           <button
             type="button"
             disabled={saving}
@@ -5012,5 +4811,3 @@ function UnifiedAccountSettings({
     </PageShell>
   );
 }
-
-
