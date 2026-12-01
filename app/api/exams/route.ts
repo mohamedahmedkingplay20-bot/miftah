@@ -1,4 +1,4 @@
-﻿import { readJsonStore, writeJsonStore } from "@/app/api/_storage";
+import { readJsonStore, writeJsonStore } from "@/app/api/_storage";
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
@@ -324,9 +324,9 @@ const banks: Record<Subject, BankQuestion[]> = {
 };
 
 const DIFFICULTY_COUNTS: Record<Difficulty, number> = {
-  easy: 3,
-  medium: 4,
-  hard: 5,
+  easy: 6,
+  medium: 8,
+  hard: 10,
 };
 
 function shuffle<T>(arr: T[]): T[] {
@@ -388,18 +388,27 @@ export async function POST(req: Request) {
         (q) => q.stages.includes(stage) && q.difficulty === difficulty
       );
 
-      const candidatePool =
-        exactMatch.length > 0
-          ? exactMatch
-          : stageGradeMatch.length > 0
-          ? stageGradeMatch
-          : stageDiffMatch.length > 0
-          ? stageDiffMatch
-          : pool;
+      const targetCount = DIFFICULTY_COUNTS[difficulty];
+      const mergedUnique: BankQuestion[] = [];
+      const seen = new Set<BankQuestion>();
 
-      const shuffled = shuffle(candidatePool);
-      const count = Math.min(DIFFICULTY_COUNTS[difficulty], shuffled.length);
-      const chosen = shuffled.slice(0, count);
+      for (const group of [
+        shuffle(exactMatch),
+        shuffle(stageGradeMatch),
+        shuffle(stageDiffMatch),
+        shuffle(pool),
+      ]) {
+        for (const item of group) {
+          if (!seen.has(item)) {
+            seen.add(item);
+            mergedUnique.push(item);
+            if (mergedUnique.length >= targetCount) break;
+          }
+        }
+        if (mergedUnique.length >= targetCount) break;
+      }
+
+      const chosen = shuffle(mergedUnique);
 
       const questions: ExamQuestion[] = [];
       const correctAnswers: string[] = [];

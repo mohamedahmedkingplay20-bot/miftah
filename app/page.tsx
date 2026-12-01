@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -928,169 +928,6 @@ export default function HomePage() {
           />
         )}
 
-      {view === "home" && (
-          <div className="space-y-8">
-            <div
-              className="relative overflow-hidden rounded-[34px] border border-cyan-400/25 p-7 shadow-[0_0_80px_rgba(34,211,238,0.12)] md:p-10"
-              style={{
-                background:
-                  "radial-gradient(circle at top right, rgba(34,211,238,0.16), transparent 45%), radial-gradient(circle at bottom left, rgba(147,51,234,0.18), transparent 50%), linear-gradient(145deg, rgba(7,15,30,0.98), rgba(15,23,42,0.95))",
-              }}
-            >
-              <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span
-                      className="rounded-full px-4 py-1 text-xs font-black text-white shadow"
-                      style={{
-                        background: `linear-gradient(135deg,${theme.accent},${theme.second})`,
-                      }}
-                    >
-                      {isArabic ? "MIFTAH STUDIO • الرئيسية" : "MIFTAH STUDIO • HOME"}
-                    </span>
-
-                    <span className="rounded-full border border-cyan-400/35 bg-cyan-500/10 px-4 py-1 text-xs font-black text-cyan-300">
-                      {user?.role === "teacher"
-                        ? (isArabic ? "الرتبة: معلم 👨‍🏫" : "Rank: Teacher 👨‍🏫")
-                        : user?.role === "gaming"
-                        ? (isArabic ? "الرتبة: لاعب Gaming 🎮" : "Rank: Gaming 🎮")
-                        : user?.role === "calculations"
-                        ? (isArabic ? "الرتبة: خبير حسابات 🧮" : "Rank: Calculations 🧮")
-                        : (isArabic ? "الرتبة: طالب 🎓" : "Rank: Student 🎓")}
-                    </span>
-                  </div>
-
-                  <h1 className="bg-gradient-to-l from-white via-cyan-100 to-cyan-300 bg-clip-text text-3xl font-black text-transparent md:text-4xl">
-                    {isArabic
-                      ? `أهلاً بك يا ${user?.name || "بطل"} 👋`
-                      : `Welcome back, ${user?.name || "Champion"} 👋`}
-                  </h1>
-
-                  <p className="max-w-2xl text-sm leading-7 text-slate-300 md:text-base">
-                    {isArabic
-                      ? "واجهة مرتبة وسريعة: ادخل على أي قسم دراسي أو ترفيهي، أو عدّل اسمك وباسووردك ورتبتك من الإعدادات بكل سهولة."
-                      : "Clean and fast hub: jump into any study or gaming section, or manage your name, password, and rank in Settings."}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="rounded-2xl border border-white/10 bg-black/40 px-5 py-3.5 text-center backdrop-blur">
-                    <div className="text-[11px] font-bold tracking-wider text-slate-400">
-                      XP POINTS
-                    </div>
-                    <div className="mt-0.5 text-2xl font-black text-cyan-300">
-                      {Number(user?.xp) || 0}
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setView("review")}
-                    className="rounded-2xl px-5 py-4 text-sm font-black text-white shadow-lg transition hover:-translate-y-0.5"
-                    style={{
-                      background: `linear-gradient(135deg,${theme.accent},${theme.second})`,
-                    }}
-                  >
-                    {isArabic ? "الاختبارات ⚡" : "Exams ⚡"}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setView("settings")}
-                    className="rounded-2xl border border-white/15 bg-white/5 px-5 py-4 text-sm font-black text-white transition hover:border-cyan-400/40 hover:bg-cyan-500/10"
-                  >
-                    {isArabic ? "الإعدادات ⚙️" : "Settings ⚙️"}
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-xl font-black text-white">
-                  {isArabic ? "الأقسام الرئيسية" : "Main Sections"}
-                </h2>
-                <span className="text-xs font-bold text-slate-400">
-                  {isArabic ? "اختر القسم للبدء" : "Pick a section"}
-                </span>
-              </div>
-
-              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                <DashboardCard
-                  icon={icon.study}
-                  title={isArabic ? "الدراسة" : "Study"}
-                  description={
-                    isArabic
-                      ? "جلسات مذاكرة وتركيز وتجميع XP."
-                      : "Focus study sessions and XP progress."
-                  }
-                  onClick={() => setView("study")}
-                  theme={theme}
-                />
-
-                <DashboardCard
-                  icon={icon.gaming}
-                  title={isArabic ? "الألعاب" : "Gaming"}
-                  description={
-                    isArabic
-                      ? "تحديات وأسئلة Gaming سريعة."
-                      : "Fast gaming challenges and quizzes."
-                  }
-                  onClick={() => setView("gaming")}
-                  theme={theme}
-                />
-
-                <DashboardCard
-                  icon={icon.calculator}
-                  title={isArabic ? "الحسابات" : "Calculations"}
-                  description={
-                    isArabic
-                      ? "أدوات حساب سريعة ومساعدة ذكية."
-                      : "Fast calculations and smart tools."
-                  }
-                  onClick={() => setView("calculator")}
-                  theme={theme}
-                />
-
-                <DashboardCard
-                  icon="🕌"
-                  title={isArabic ? "الدين الإسلامي" : "Islamic Studies"}
-                  description={
-                    isArabic
-                      ? "قسم الدين الإسلامي: الكتب والاختبارات."
-                      : "Islamic studies: books and exams."
-                  }
-                  onClick={() => setView("islamic")}
-                  theme={theme}
-                />
-
-                <DashboardCard
-                  icon="✝️"
-                  title={isArabic ? "الدين المسيحي" : "Christian Studies"}
-                  description={
-                    isArabic
-                      ? "قسم الدين المسيحي: الدروس والكتب والاختبارات."
-                      : "Christian studies: lessons, books, and exams."
-                  }
-                  onClick={() => setView("christian")}
-                  theme={theme}
-                />
-
-                <DashboardCard
-                  icon="📚"
-                  title={isArabic ? "الكتب" : "Books"}
-                  description={
-                    isArabic
-                      ? "اختر المادة والصف وحمّل أو اطبع الكتب."
-                      : "Pick subject and grade to view or print books."
-                  }
-                  onClick={() => setView("books")}
-                  theme={theme}
-                />
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </main>
   );
@@ -2904,8 +2741,28 @@ function ReligionAndBooksSection({
   ar: boolean;
   go: (view: View) => void;
 }) {
+  const [selectedStage, setSelectedStage] = useState<"primary" | "prep" | "secondary">("primary");
   const [selectedSubject, setSelectedSubject] = useState<string>(mode === "christian" ? "christian" : "islamic");
   const [selectedGrade, setSelectedGrade] = useState<string>("1");
+
+  const stageGrades =
+    selectedStage === "primary"
+      ? ["1", "2", "3", "4", "5", "6"]
+      : ["1", "2", "3"];
+
+  const stageLabelAr =
+    selectedStage === "primary"
+      ? "ابتدائي"
+      : selectedStage === "prep"
+      ? "إعدادي"
+      : "ثانوي";
+
+  const stageLabelEn =
+    selectedStage === "primary"
+      ? "Primary"
+      : selectedStage === "prep"
+      ? "Preparatory"
+      : "Secondary";
 
   const bookSubjects = [
     { id: "islamic", label: ar ? "الدين الإسلامي" : "Islamic Studies", bookTitle: ar ? "كتاب التربية الدينية الإسلامية - منهج السنة الحالية" : "Islamic Education Book - Current Curriculum", pdfUrl: "https://moe.gov.eg" },
@@ -2938,6 +2795,23 @@ function ReligionAndBooksSection({
         <div className="rounded-3xl border border-cyan-400/20 bg-[#081120]/90 p-6 shadow-[0_0_40px_rgba(34,211,238,0.08)]">
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block font-bold">
+              {ar ? "اختر المرحلة" : "Choose Stage"}
+              <select
+                value={selectedStage}
+                onChange={(e) => {
+                  const nextStage = e.target.value as "primary" | "prep" | "secondary";
+                  setSelectedStage(nextStage);
+                  setSelectedGrade("1");
+                }}
+                className="mt-2 w-full rounded-2xl border border-white/10 bg-[#030712] p-4 font-bold text-white"
+              >
+                <option value="primary">{ar ? "المرحلة الابتدائية" : "Primary Stage"}</option>
+                <option value="prep">{ar ? "المرحلة الإعدادية" : "Preparatory Stage"}</option>
+                <option value="secondary">{ar ? "المرحلة الثانوية" : "Secondary Stage"}</option>
+              </select>
+            </label>
+
+            <label className="block font-bold">
               {ar ? "اختر المادة" : "Choose Subject"}
               <select
                 value={selectedSubject}
@@ -2959,9 +2833,9 @@ function ReligionAndBooksSection({
                 onChange={(e) => setSelectedGrade(e.target.value)}
                 className="mt-2 w-full rounded-2xl border border-white/10 bg-[#030712] p-4 font-bold text-white"
               >
-                {["1", "2", "3", "4", "5", "6"].map((g) => (
+                {stageGrades.map((g) => (
                   <option key={g} value={g}>
-                    {ar ? `الصف ${g}` : `Grade ${g}`}
+                    {ar ? `الصف ${g} ${stageLabelAr}` : `Grade ${g} (${stageLabelEn})`}
                   </option>
                 ))}
               </select>
@@ -2970,7 +2844,7 @@ function ReligionAndBooksSection({
 
           <div className="mt-6 rounded-2xl border border-white/10 bg-black/30 p-5">
             <div className="text-lg font-black text-cyan-300">
-              📘 {activeBook.bookTitle} — {ar ? `الصف ${selectedGrade}` : `Grade ${selectedGrade}`}
+              📘 {activeBook.bookTitle} — {ar ? `الصف ${selectedGrade} ${stageLabelAr}` : `Grade ${selectedGrade} (${stageLabelEn})`}
             </div>
             <p className="mt-2 text-sm text-slate-300">
               {ar
