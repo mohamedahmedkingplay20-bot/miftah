@@ -652,17 +652,167 @@ export default function HomePage() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 pb-20 lg:px-10">
         {view === "home" && (
-          <HomeDashboard
-            user={user}
-            theme={theme}
-            level={level}
-            xp={xp}
-            xpPercent={xpPercent}
-            rank={rank}
-            ar={isArabic}
-            startNow={startNow}
-            setView={setView}
-          />
+          <div className="space-y-8">
+            <div
+              className="relative overflow-hidden rounded-[34px] border border-cyan-400/25 p-7 shadow-[0_0_80px_rgba(34,211,238,0.12)] md:p-10"
+              style={{
+                background:
+                  "radial-gradient(circle at top right, rgba(34,211,238,0.16), transparent 45%), radial-gradient(circle at bottom left, rgba(147,51,234,0.18), transparent 50%), linear-gradient(145deg, rgba(7,15,30,0.98), rgba(15,23,42,0.95))",
+              }}
+            >
+              <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span
+                      className="rounded-full px-4 py-1 text-xs font-black text-white shadow"
+                      style={{
+                        background: `linear-gradient(135deg,${theme.accent},${theme.second})`,
+                      }}
+                    >
+                      {isArabic ? "MIFTAH STUDIO • الرئيسية" : "MIFTAH STUDIO • HOME"}
+                    </span>
+
+                    <span className="rounded-full border border-cyan-400/35 bg-cyan-500/10 px-4 py-1 text-xs font-black text-cyan-300">
+                      {user?.role === "teacher"
+                        ? (isArabic ? "الرتبة: معلم 👨‍🏫" : "Rank: Teacher 👨‍🏫")
+                        : user?.role === "gaming"
+                        ? (isArabic ? "الرتبة: لاعب Gaming 🎮" : "Rank: Gaming 🎮")
+                        : user?.role === "calculations"
+                        ? (isArabic ? "الرتبة: خبير حسابات 🧮" : "Rank: Calculations 🧮")
+                        : (isArabic ? "الرتبة: طالب 🎓" : "Rank: Student 🎓")}
+                    </span>
+                  </div>
+
+                  <h1 className="bg-gradient-to-l from-white via-cyan-100 to-cyan-300 bg-clip-text text-3xl font-black text-transparent md:text-4xl">
+                    {isArabic
+                      ? `أهلاً بك يا ${user?.name || "بطل"} 👋`
+                      : `Welcome back, ${user?.name || "Champion"} 👋`}
+                  </h1>
+
+                  <p className="max-w-2xl text-sm leading-7 text-slate-300 md:text-base">
+                    {isArabic
+                      ? "واجهة مرتبة وسريعة: ادخل على أي قسم دراسي أو ترفيهي، أو عدّل اسمك وباسووردك ورتبتك من الإعدادات بكل سهولة."
+                      : "Clean and fast hub: jump into any study or gaming section, or manage your name, password, and rank in Settings."}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="rounded-2xl border border-white/10 bg-black/40 px-5 py-3.5 text-center backdrop-blur">
+                    <div className="text-[11px] font-bold tracking-wider text-slate-400">
+                      XP POINTS
+                    </div>
+                    <div className="mt-0.5 text-2xl font-black text-cyan-300">
+                      {Number(user?.xp) || 0}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setView("review")}
+                    className="rounded-2xl px-5 py-4 text-sm font-black text-white shadow-lg transition hover:-translate-y-0.5"
+                    style={{
+                      background: `linear-gradient(135deg,${theme.accent},${theme.second})`,
+                    }}
+                  >
+                    {isArabic ? "الاختبارات ⚡" : "Exams ⚡"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setView("settings")}
+                    className="rounded-2xl border border-white/15 bg-white/5 px-5 py-4 text-sm font-black text-white transition hover:border-cyan-400/40 hover:bg-cyan-500/10"
+                  >
+                    {isArabic ? "الإعدادات ⚙️" : "Settings ⚙️"}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-xl font-black text-white">
+                  {isArabic ? "الأقسام الرئيسية" : "Main Sections"}
+                </h2>
+                <span className="text-xs font-bold text-slate-400">
+                  {isArabic ? "اختر القسم للبدء" : "Pick a section"}
+                </span>
+              </div>
+
+              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                <DashboardCard
+                  icon={icon.study}
+                  title={isArabic ? "الدراسة" : "Study"}
+                  description={
+                    isArabic
+                      ? "جلسات مذاكرة وتركيز وتجميع XP."
+                      : "Focus study sessions and XP progress."
+                  }
+                  onClick={() => setView("study")}
+                  theme={theme}
+                />
+
+                <DashboardCard
+                  icon={icon.gaming}
+                  title={isArabic ? "الألعاب" : "Gaming"}
+                  description={
+                    isArabic
+                      ? "تحديات وأسئلة Gaming سريعة."
+                      : "Fast gaming challenges and quizzes."
+                  }
+                  onClick={() => setView("gaming")}
+                  theme={theme}
+                />
+
+                <DashboardCard
+                  icon={icon.calculator}
+                  title={isArabic ? "الحسابات" : "Calculations"}
+                  description={
+                    isArabic
+                      ? "أدوات حساب سريعة ومساعدة ذكية."
+                      : "Fast calculations and smart tools."
+                  }
+                  onClick={() => setView("calculator")}
+                  theme={theme}
+                />
+
+                <DashboardCard
+                  icon="🕌"
+                  title={isArabic ? "الدين الإسلامي" : "Islamic Studies"}
+                  description={
+                    isArabic
+                      ? "قسم الدين الإسلامي: الكتب والاختبارات."
+                      : "Islamic studies: books and exams."
+                  }
+                  onClick={() => setView("islamic")}
+                  theme={theme}
+                />
+
+                <DashboardCard
+                  icon="✝️"
+                  title={isArabic ? "الدين المسيحي" : "Christian Studies"}
+                  description={
+                    isArabic
+                      ? "قسم الدين المسيحي: الدروس والكتب والاختبارات."
+                      : "Christian studies: lessons, books, and exams."
+                  }
+                  onClick={() => setView("christian")}
+                  theme={theme}
+                />
+
+                <DashboardCard
+                  icon="📚"
+                  title={isArabic ? "الكتب" : "Books"}
+                  description={
+                    isArabic
+                      ? "اختر المادة والصف وحمّل أو اطبع الكتب."
+                      : "Pick subject and grade to view or print books."
+                  }
+                  onClick={() => setView("books")}
+                  theme={theme}
+                />
+              </div>
+            </div>
+          </div>
         )}
 
         {view === "study" && (
@@ -777,549 +927,172 @@ export default function HomePage() {
             go={setView}
           />
         )}
-      </div>
 
       {view === "home" && (
-        <div className="fixed bottom-7 left-[-110px] z-40 pointer-events-none mascot-run">
-          <div
-            className="rounded-full border bg-[#07101d]/90 px-4 py-2 text-3xl shadow-xl backdrop-blur-xl"
-            style={{
-              borderColor: `${theme.accent}35`,
-              boxShadow:
-                `0 0 35px ${theme.accent}18`,
-            }}
-          >
-            {characters[character]} {icon.key}
-          </div>
-        </div>
-      )}
-
-      <style jsx global>{`
-        * {
-          box-sizing: border-box;
-        }
-
-        body {
-          margin: 0;
-          background: #030712;
-          font-family: Arial, Helvetica, sans-serif;
-        }
-
-        button,
-        a {
-          cursor: pointer;
-        }
-
-        .grid-bg {
-          background-image:
-            linear-gradient(
-              rgba(255,255,255,.035) 1px,
-              transparent 1px
-            ),
-            linear-gradient(
-              90deg,
-              rgba(255,255,255,.035) 1px,
-              transparent 1px
-            );
-          background-size: 42px 42px;
-        }
-
-        .menu-item {
-          width: 100%;
-          border-radius: 15px;
-          padding: 12px 14px;
-          text-align: start;
-          font-weight: 800;
-          color: #cbd5e1;
-          transition: .2s ease;
-        }
-
-        .menu-item:hover {
-          background: rgba(255,255,255,.06);
-          color: white;
-        }
-
-        .mascot-run {
-          animation: mascot 15s linear infinite;
-        }
-
-        @keyframes mascot {
-          0% {
-            transform: translateX(0);
-            opacity: 0;
-          }
-
-          8% {
-            opacity: 1;
-          }
-
-          90% {
-            opacity: 1;
-          }
-
-          100% {
-            transform: translateX(calc(100vw + 200px));
-            opacity: 0;
-          }
-        }
-
-        .rainbow-theme {
-          background: linear-gradient(
-            90deg,
-            #ef4444,
-            #f97316,
-            #eab308,
-            #22c55e,
-            #06b6d4,
-            #3b82f6,
-            #8b5cf6,
-            #ec4899
-          );
-          background-size: 400% 100%;
-          animation: rainbow 5s linear infinite;
-          -webkit-background-clip: text;
-          background-clip: text;
-          color: transparent;
-        }
-
-        @keyframes rainbow {
-          0% {
-            background-position: 0% 50%;
-          }
-
-          100% {
-            background-position: 400% 50%;
-          }
-        }
-      `}</style>
-    </main>
-  );
-}
-
-/* =========================================================
-   HOME
-========================================================= */
-
-function HomeDashboard({
-  user,
-  theme,
-  level,
-  xp,
-  xpPercent,
-  rank,
-  ar,
-  startNow,
-  setView,
-}: {
-  user: User;
-  theme: Theme;
-  level: number;
-  xp: number;
-  xpPercent: number;
-  rank: string;
-  ar: boolean;
-  startNow: () => void;
-  setView: (view: View) => void;
-}) {
-  const categoryName =
-    user.category === "study"
-      ? ar
-        ? "الدراسة"
-        : "Study"
-      : user.category === "gaming"
-      ? ar
-        ? "الألعاب"
-        : "Gaming"
-      : user.category === "calculations"
-      ? ar
-        ? "الحسابات"
-        : "Calculations"
-      : ar
-      ? "مِفتاح"
-      : "Miftah";
-
-  return (
-    <section className="pt-10">
-      <div className="grid min-h-[620px] items-center gap-12 lg:grid-cols-[1.1fr_.9fr]">
-        <div>
-          <div
-            className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-black"
-            style={{
-              color: theme.accent,
-              borderColor:
-                `${theme.accent}45`,
-              background:
-                `${theme.accent}0d`,
-            }}
-          >
-            ●{" "}
-            {ar
-              ? "مِفتاح جاهز لك"
-              : "Miftah is ready"}
-          </div>
-
-          <h1 className="mt-7 text-6xl font-black leading-[.95] tracking-tight sm:text-7xl lg:text-8xl">
-            {ar ? "أهلاً" : "Welcome"}
-
-            <br />
-
-            <span
-              style={{
-                background:
-                  `linear-gradient(90deg,${theme.accent},${theme.second})`,
-                WebkitBackgroundClip:
-                  "text",
-                color: "transparent",
-              }}
-            >
-              {user.name}
-            </span>
-          </h1>
-
-          <p className="mt-7 max-w-2xl text-lg leading-9 text-slate-400">
-            {ar
-              ? `قسمك الأساسي هو ${categoryName}. مِفتاح هيبدأك من المكان الصح.`
-              : `Your main category is ${categoryName}. Miftah will start you in the right place.`}
-          </p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <button
-              onClick={startNow}
-              className="rounded-2xl px-7 py-4 font-black text-white shadow-2xl transition hover:-translate-y-1 hover:scale-105"
-              style={{
-                background:
-                  `linear-gradient(135deg,${theme.accent},${theme.second})`,
-                boxShadow:
-                  `0 12px 35px ${theme.accent}30`,
-              }}
-            >
-              {icon.rocket}{" "}
-              {ar
-                ? "ابدأ الآن"
-                : "Start now"}
-            </button>
-
-            <button
-              onClick={() => setView("settings")}
-              className="rounded-2xl border border-white/10 bg-white/[0.04] px-7 py-4 font-bold hover:bg-white/[0.08]"
-            >
-              {icon.settings}{" "}
-              {ar
-                ? "الإعدادات"
-                : "Settings"}
-            </button>
-          </div>
-
-          <div className="mt-9 max-w-2xl rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-            <div className="flex items-center gap-4">
-              <div
-                className="flex h-14 w-14 items-center justify-center rounded-2xl text-xl font-black text-white"
-                style={{
-                  background:
-                    `linear-gradient(135deg,${theme.accent},${theme.second})`,
-                }}
-              >
-                {user.name
-                  .charAt(0)
-                  .toUpperCase()}
-              </div>
-
-              <div className="flex-1">
-                <div className="text-xs text-slate-500">
-                  @{user.username}
-                </div>
-
-                <div className="mt-1 text-xl font-black">
-                  Level {level} • {rank}
-                </div>
-              </div>
-
-              <div className="text-center">
-                <div
-                  className="text-3xl font-black"
-                  style={{
-                    color: theme.accent,
-                  }}
-                >
-                  {xp}
-                </div>
-
-                <div className="text-[9px] text-slate-500">
-                  XP
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-5 flex items-center justify-between text-xs">
-              <span className="text-slate-500">
-                {ar
-                  ? "المستوى التالي"
-                  : "Next level"}
-              </span>
-
-              <span>
-                {xpPercent} / 100 XP
-              </span>
-            </div>
-
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.06]">
-              <div
-                className="h-full rounded-full transition-all duration-700"
-                style={{
-                  width: `${xpPercent}%`,
-                  background:
-                    `linear-gradient(90deg,${theme.accent},${theme.second})`,
-                }}
-              />
-            </div>
-
-            {xp >= 100 && (
-              <div className="mt-4 rounded-2xl border border-yellow-400/20 bg-yellow-400/5 p-4 text-sm font-bold text-yellow-300">
-                💎{" "}
-                {ar
-                  ? "مكافأة Premium الخاصة بك أصبحت مفتوحة."
-                  : "Your Premium reward is unlocked."}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="relative hidden h-[500px] items-center justify-center lg:flex">
-          <div
-            className="absolute h-[450px] w-[450px] rounded-full border"
-            style={{
-              borderColor:
-                `${theme.accent}25`,
-            }}
-          />
-
-          <div
-            className="absolute h-[330px] w-[330px] animate-spin rounded-full border"
-            style={{
-              borderColor:
-                `${theme.second}25`,
-              animationDuration: "12s",
-            }}
-          />
-
-          <div
-            className="absolute h-[220px] w-[220px] rounded-full border"
-            style={{
-              borderColor:
-                `${theme.accent}30`,
-            }}
-          />
-
-          <div
-            className="relative z-10 flex h-48 w-48 flex-col items-center justify-center rounded-full border border-white/10"
-            style={{
-              background:
-                `radial-gradient(circle,${theme.accent}40,#030712 70%)`,
-              boxShadow:
-                `0 0 100px ${theme.accent}25`,
-            }}
-          >
-            <div className="text-7xl">
-              {icon.key}
-            </div>
-
+          <div className="space-y-8">
             <div
-              className="mt-3 text-xs font-black tracking-[.4em]"
+              className="relative overflow-hidden rounded-[34px] border border-cyan-400/25 p-7 shadow-[0_0_80px_rgba(34,211,238,0.12)] md:p-10"
               style={{
-                color: theme.second,
+                background:
+                  "radial-gradient(circle at top right, rgba(34,211,238,0.16), transparent 45%), radial-gradient(circle at bottom left, rgba(147,51,234,0.18), transparent 50%), linear-gradient(145deg, rgba(7,15,30,0.98), rgba(15,23,42,0.95))",
               }}
             >
-              MIFTAH
+              <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span
+                      className="rounded-full px-4 py-1 text-xs font-black text-white shadow"
+                      style={{
+                        background: `linear-gradient(135deg,${theme.accent},${theme.second})`,
+                      }}
+                    >
+                      {isArabic ? "MIFTAH STUDIO • الرئيسية" : "MIFTAH STUDIO • HOME"}
+                    </span>
+
+                    <span className="rounded-full border border-cyan-400/35 bg-cyan-500/10 px-4 py-1 text-xs font-black text-cyan-300">
+                      {user?.role === "teacher"
+                        ? (isArabic ? "الرتبة: معلم 👨‍🏫" : "Rank: Teacher 👨‍🏫")
+                        : user?.role === "gaming"
+                        ? (isArabic ? "الرتبة: لاعب Gaming 🎮" : "Rank: Gaming 🎮")
+                        : user?.role === "calculations"
+                        ? (isArabic ? "الرتبة: خبير حسابات 🧮" : "Rank: Calculations 🧮")
+                        : (isArabic ? "الرتبة: طالب 🎓" : "Rank: Student 🎓")}
+                    </span>
+                  </div>
+
+                  <h1 className="bg-gradient-to-l from-white via-cyan-100 to-cyan-300 bg-clip-text text-3xl font-black text-transparent md:text-4xl">
+                    {isArabic
+                      ? `أهلاً بك يا ${user?.name || "بطل"} 👋`
+                      : `Welcome back, ${user?.name || "Champion"} 👋`}
+                  </h1>
+
+                  <p className="max-w-2xl text-sm leading-7 text-slate-300 md:text-base">
+                    {isArabic
+                      ? "واجهة مرتبة وسريعة: ادخل على أي قسم دراسي أو ترفيهي، أو عدّل اسمك وباسووردك ورتبتك من الإعدادات بكل سهولة."
+                      : "Clean and fast hub: jump into any study or gaming section, or manage your name, password, and rank in Settings."}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="rounded-2xl border border-white/10 bg-black/40 px-5 py-3.5 text-center backdrop-blur">
+                    <div className="text-[11px] font-bold tracking-wider text-slate-400">
+                      XP POINTS
+                    </div>
+                    <div className="mt-0.5 text-2xl font-black text-cyan-300">
+                      {Number(user?.xp) || 0}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setView("review")}
+                    className="rounded-2xl px-5 py-4 text-sm font-black text-white shadow-lg transition hover:-translate-y-0.5"
+                    style={{
+                      background: `linear-gradient(135deg,${theme.accent},${theme.second})`,
+                    }}
+                  >
+                    {isArabic ? "الاختبارات ⚡" : "Exams ⚡"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setView("settings")}
+                    className="rounded-2xl border border-white/15 bg-white/5 px-5 py-4 text-sm font-black text-white transition hover:border-cyan-400/40 hover:bg-cyan-500/10"
+                  >
+                    {isArabic ? "الإعدادات ⚙️" : "Settings ⚙️"}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-xl font-black text-white">
+                  {isArabic ? "الأقسام الرئيسية" : "Main Sections"}
+                </h2>
+                <span className="text-xs font-bold text-slate-400">
+                  {isArabic ? "اختر القسم للبدء" : "Pick a section"}
+                </span>
+              </div>
+
+              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                <DashboardCard
+                  icon={icon.study}
+                  title={isArabic ? "الدراسة" : "Study"}
+                  description={
+                    isArabic
+                      ? "جلسات مذاكرة وتركيز وتجميع XP."
+                      : "Focus study sessions and XP progress."
+                  }
+                  onClick={() => setView("study")}
+                  theme={theme}
+                />
+
+                <DashboardCard
+                  icon={icon.gaming}
+                  title={isArabic ? "الألعاب" : "Gaming"}
+                  description={
+                    isArabic
+                      ? "تحديات وأسئلة Gaming سريعة."
+                      : "Fast gaming challenges and quizzes."
+                  }
+                  onClick={() => setView("gaming")}
+                  theme={theme}
+                />
+
+                <DashboardCard
+                  icon={icon.calculator}
+                  title={isArabic ? "الحسابات" : "Calculations"}
+                  description={
+                    isArabic
+                      ? "أدوات حساب سريعة ومساعدة ذكية."
+                      : "Fast calculations and smart tools."
+                  }
+                  onClick={() => setView("calculator")}
+                  theme={theme}
+                />
+
+                <DashboardCard
+                  icon="🕌"
+                  title={isArabic ? "الدين الإسلامي" : "Islamic Studies"}
+                  description={
+                    isArabic
+                      ? "قسم الدين الإسلامي: الكتب والاختبارات."
+                      : "Islamic studies: books and exams."
+                  }
+                  onClick={() => setView("islamic")}
+                  theme={theme}
+                />
+
+                <DashboardCard
+                  icon="✝️"
+                  title={isArabic ? "الدين المسيحي" : "Christian Studies"}
+                  description={
+                    isArabic
+                      ? "قسم الدين المسيحي: الدروس والكتب والاختبارات."
+                      : "Christian studies: lessons, books, and exams."
+                  }
+                  onClick={() => setView("christian")}
+                  theme={theme}
+                />
+
+                <DashboardCard
+                  icon="📚"
+                  title={isArabic ? "الكتب" : "Books"}
+                  description={
+                    isArabic
+                      ? "اختر المادة والصف وحمّل أو اطبع الكتب."
+                      : "Pick subject and grade to view or print books."
+                  }
+                  onClick={() => setView("books")}
+                  theme={theme}
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div className="mt-8">
-        <div className="mb-7">
-          <div
-            className="text-xs font-black tracking-[.3em]"
-            style={{
-              color: theme.accent,
-            }}
-          >
-            EXPLORE
-          </div>
-
-          <h2 className="mt-2 text-4xl font-black">
-            {ar
-              ? "استكشف عالم مِفتاح"
-              : "Explore Miftah"}
-          </h2>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-          <DashboardCard
-            icon={icon.study}
-            title={ar ? "الدراسة" : "Study"}
-            description={
-              ar
-                ? "ذاكر وركز واجمع XP."
-                : "Study, focus and earn XP."
-            }
-            onClick={() =>
-              setView("study")
-            }
-            theme={theme}
-          />
-
-          <DashboardCard
-            icon={icon.gaming}
-            title={ar ? "الألعاب" : "Gaming"}
-            description={
-              ar
-                ? "تحديات وأسئلة Gaming."
-                : "Gaming challenges."
-            }
-            onClick={() =>
-              setView("gaming")
-            }
-            theme={theme}
-          />
-
-          <DashboardCard
-            icon={icon.calculator}
-            title={
-              ar
-                ? "الحسابات"
-                : "Calculations"
-            }
-            description={
-              ar
-                ? "آلة حاسبة شغالة."
-                : "A working calculator."
-            }
-            onClick={() =>
-              setView("calculator")
-            }
-            theme={theme}
-          />
-
-          <DashboardCard
-            icon={icon.ai}
-            title={ar ? "مِفتاح AI" : "Miftah AI"}
-            description={
-              ar
-                ? "اسأل الذكاء الاصطناعي."
-                : "Ask the AI."
-            }
-            onClick={() =>
-              setView("ai")
-            }
-            theme={theme}
-          />
-        </div>
-      </div>
-
-      <div className="mt-7 grid gap-5 md:grid-cols-2">
-        <DashboardCard
-          icon={icon.trophy}
-          title={
-            ar
-              ? "الاختبارات"
-              : "Exams"
-          }
-          description={
-            ar
-              ? "اختار المادة والصعوبة وحل امتحان جديد."
-              : "Choose a subject and difficulty for a new exam."
-          }
-          onClick={() =>
-            setView("review")
-          }
-          theme={theme}
-        />
-
-        <DashboardCard
-          icon={icon.fire}
-          title={
-            ar
-              ? "جدول المذاكرة"
-              : "Study plan"
-          }
-          description={
-            ar
-              ? "نظم يومك ومواعيدك."
-              : "Organize your day."
-          }
-          onClick={() =>
-            setView("plan")
-          }
-          theme={theme}
-        />
-        <DashboardCard
-          icon="💎"
-          title={ar ? "Premium و Pro" : "Premium & Pro"}
-          description={ar ? "الخطط والمميزات والخصم المتراكم." : "Plans, benefits and accumulated discounts."}
-          onClick={() => setView("premium")}
-          theme={theme}
-        />
-      </div>
-
-      <footer className="py-14 text-center text-xs text-slate-600">
-        © 2026 مِفتاح — مفتاحك لعالم المعرفة والإبداع.
-      </footer>
-    </section>
-  );
-}
-
-function DashboardCard({
-  icon,
-  title,
-  description,
-  onClick,
-  theme,
-}: {
-  icon: string;
-  title: string;
-  description: string;
-  onClick: () => void;
-  theme: Theme;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className="group min-h-[230px] rounded-[28px] border border-white/10 bg-[#091221]/90 p-6 text-start transition duration-300 hover:-translate-y-2 hover:border-white/20"
-    >
-      <div
-        className="flex h-16 w-16 items-center justify-center rounded-2xl text-3xl transition group-hover:scale-110"
-        style={{
-          color: theme.accent,
-          background:
-            `${theme.accent}12`,
-        }}
-      >
-        {icon}
-      </div>
-
-      <h3 className="mt-7 text-2xl font-black">
-        {title}
-      </h3>
-
-      <p className="mt-3 leading-7 text-slate-500">
-        {description}
-      </p>
-
-      <div
-        className="mt-7 font-black"
-        style={{
-          color: theme.accent,
-        }}
-      >
-        {theme.id === "rainbow" ? (
-          <span className="rainbow-theme">
-            افتح ←
-          </span>
-        ) : (
-          "افتح ←"
         )}
       </div>
-    </button>
+    </main>
   );
 }
 
@@ -1897,31 +1670,23 @@ function CalculatorView({
         </div>
 
         <div className="mt-4 grid grid-cols-4 gap-3">
-          {buttons.map(
-            (button) => (
-              <button
-                key={button}
-                onClick={() =>
-                  press(button)
-                }
-                className={`rounded-2xl p-5 font-black transition hover:scale-105 ${
+          {buttons.map((button) => (
+            <button
+              key={button}
+              onClick={() => press(button)}
+              className={`rounded-2xl p-5 font-black transition hover:scale-105 ${button === "=" ? "col-span-2" : ""}`}
+              style={{
+                background:
                   button === "="
-                    ? "col-span-2"
-                    : ""
-                }`}
-                style={{
-                  background:
-                    button === "="
-                      ? `linear-gradient(135deg,${theme.accent},${theme.second})`
-                      : button === "C"
-                      ? "rgba(239,68,68,.15)"
-                      : "rgba(255,255,255,.05)",
-                }}
-              >
-                {button}
-              </button>
-            )
-          )}
+                    ? `linear-gradient(135deg,${theme.accent},${theme.second})`
+                    : button === "C"
+                    ? "rgba(239,68,68,.15)"
+                    : "rgba(255,255,255,.05)",
+              }}
+            >
+              {button}
+            </button>
+          ))}
         </div>
       </div>
     </PageShell>
@@ -2121,8 +1886,8 @@ function AIView({
               مِفتاح بيفكر...
             </div>
           )}
-        </div>
 
+        </div>
         <div className="border-t border-white/10 p-4">
           <div className="flex gap-3">
             <input
@@ -2676,7 +2441,7 @@ function PlanView({
                   </div>
                 )
               )
-            )}
+              )}
           </div>
         </div>
       </div>
@@ -3241,5 +3006,281 @@ function ReligionAndBooksSection({
         </div>
       </div>
     </PageShell>
+  );
+}
+
+
+function UnifiedAccountSettings({
+  user,
+  setUser,
+  theme,
+  ar,
+  go,
+}: {
+  user: User | null;
+  setUser: (u: User | null) => void;
+  theme: Theme;
+  ar: boolean;
+  go: (v: View) => void;
+}) {
+  const [nameInput, setNameInput] = useState<string>(user?.name || "");
+  const [selectedRole, setSelectedRole] = useState<string>(user?.role || "student");
+  const [currentPassword, setCurrentPassword] = useState<string>("");
+  const [newPassword, setNewPassword] = useState<string>("");
+  const [statusMsg, setStatusMsg] = useState<string>("");
+  const [errorMsg, setErrorMsg] = useState<string>("");
+  const [saving, setSaving] = useState<boolean>(false);
+
+  const roles = [
+    { id: "student", label: ar ? "طالب 🎓" : "Student 🎓", category: "study" },
+    { id: "teacher", label: ar ? "معلم 👨‍🏫" : "Teacher 👨‍🏫", category: "study" },
+    { id: "gaming", label: ar ? "لاعب Gaming 🎮" : "Gaming 🎮", category: "gaming" },
+    { id: "calculations", label: ar ? "خبير حسابات 🧮" : "Calculations 🧮", category: "calculations" },
+  ];
+
+  async function saveProfileAndRank() {
+    setStatusMsg("");
+    setErrorMsg("");
+    if (!nameInput.trim()) {
+      setErrorMsg(ar ? "اكتب الاسم أولاً." : "Please enter your name.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const matchedRole = roles.find((r) => r.id === selectedRole) || roles[0];
+      const res = await fetch("/api/auth/update-profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: nameInput.trim(),
+          role: matchedRole.id,
+          category: matchedRole.category,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data?.error || (ar ? "تعذر حفظ التعديلات." : "Could not save changes."));
+        return;
+      }
+      if (user) {
+        setUser({
+          ...user,
+          name: nameInput.trim(),
+          role: matchedRole.id,
+          category: matchedRole.category,
+        });
+      }
+      setStatusMsg(ar ? "تم حفظ الاسم والرتبة بنجاح ✅" : "Name and rank saved ✅");
+    } catch {
+      setErrorMsg(ar ? "حدث خطأ أثناء الاتصال بالسيرفر." : "Network error.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function updatePassword() {
+    setStatusMsg("");
+    setErrorMsg("");
+    if (!newPassword || newPassword.length < 6) {
+      setErrorMsg(
+        ar ? "كلمة المرور الجديدة لازم تكون 6 أحرف على الأقل." : "New password must be at least 6 chars."
+      );
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword,
+          newPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data?.error || (ar ? "تعذر تغيير كلمة المرور." : "Could not change password."));
+        return;
+      }
+      setCurrentPassword("");
+      setNewPassword("");
+      setStatusMsg(ar ? "تم تحديث كلمة المرور بنجاح 🔒" : "Password updated 🔒");
+    } catch {
+      setErrorMsg(ar ? "حدث خطأ أثناء الاتصال بالسيرفر." : "Network error.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <PageShell
+      title={ar ? "إعدادات الحساب والرتبة" : "Account & Rank Settings"}
+      subtitle={
+        ar
+          ? "تحكم في اسمك، رتبتك (طالب / معلم / Gaming / حسابات)، وكلمة المرور من مكان واحد."
+          : "Manage your name, rank (Student / Teacher / Gaming / Calculations), and password."
+      }
+      theme={theme}
+      ar={ar}
+      go={go}
+    >
+      <div className="space-y-6">
+        {statusMsg && (
+          <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-4 text-sm font-black text-emerald-300">
+            {statusMsg}
+          </div>
+        )}
+        {errorMsg && (
+          <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm font-black text-red-300">
+            {errorMsg}
+          </div>
+        )}
+
+        <div className="rounded-3xl border border-white/10 bg-[#081120]/90 p-6 space-y-5">
+          <div className="text-lg font-black text-cyan-300">
+            {ar ? "الاسم والرتبة" : "Name & Rank"}
+          </div>
+
+          <label className="block">
+            <span className="mb-2 block text-sm font-bold">
+              {ar ? "الاسم الظاهر" : "Display Name"}
+            </span>
+            <input
+              type="text"
+              value={nameInput}
+              onChange={(e) => setNameInput(e.target.value)}
+              className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3.5 text-white outline-none focus:border-cyan-400"
+            />
+          </label>
+
+          <div>
+            <div className="mb-2 text-sm font-bold">
+              {ar ? "اختر رتبتك الحالية" : "Select Rank"}
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {roles.map((r) => {
+                const active = selectedRole === r.id;
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => setSelectedRole(r.id)}
+                    className="rounded-2xl border p-4 text-right font-black transition"
+                    style={{
+                      borderColor: active ? "#22d3ee" : "rgba(255,255,255,0.1)",
+                      background: active ? "rgba(34,211,238,0.14)" : "rgba(255,255,255,0.03)",
+                    }}
+                  >
+                    {r.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={saving}
+            onClick={saveProfileAndRank}
+            className="rounded-2xl px-6 py-3.5 text-sm font-black text-white shadow-lg transition hover:-translate-y-0.5 disabled:opacity-50"
+            style={{ background: `linear-gradient(135deg,${theme.accent},${theme.second})` }}
+          >
+            {saving ? (ar ? "جاري الحفظ..." : "Saving...") : (ar ? "حفظ الاسم والرتبة" : "Save Name & Rank")}
+          </button>
+        </div>
+
+        <div className="rounded-3xl border border-white/10 bg-[#081120]/90 p-6 space-y-4">
+          <div className="text-lg font-black text-purple-300">
+            {ar ? "تغيير كلمة المرور" : "Change Password"}
+          </div>
+
+          <label className="block">
+            <span className="mb-2 block text-sm font-bold">
+              {ar ? "كلمة المرور الحالية" : "Current Password"}
+            </span>
+            <input
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3.5 text-white outline-none focus:border-cyan-400"
+              placeholder="••••••••"
+            />
+          </label>
+
+          <label className="block">
+            <span className="mb-2 block text-sm font-bold">
+              {ar ? "كلمة المرور الجديدة" : "New Password"}
+            </span>
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3.5 text-white outline-none focus:border-cyan-400"
+              placeholder="••••••••"
+            />
+          </label>
+
+          <button
+            type="button"
+            disabled={saving}
+            onClick={updatePassword}
+            className="rounded-2xl border border-cyan-400/30 bg-cyan-500/15 px-6 py-3.5 text-sm font-black text-cyan-200 transition hover:bg-cyan-500/25 disabled:opacity-50"
+          >
+            {ar ? "تحديث كلمة المرور" : "Update Password"}
+          </button>
+        </div>
+      </div>
+    </PageShell>
+  );
+}
+
+function DashboardCard({
+  title,
+  description,
+  desc,
+  icon,
+  badge,
+  accent,
+  theme,
+  onClick,
+}: {
+  title: string;
+  description?: string;
+  desc?: string;
+  icon: string;
+  badge?: string;
+  accent?: string;
+  theme?: { accent?: string; second?: string };
+  onClick?: () => void;
+}) {
+  const color = theme?.accent || accent || "#38bdf8";
+  const second = theme?.second || "#6366f1";
+  const text = description ?? desc ?? "";
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.03] p-6 text-start transition hover:-translate-y-1 hover:border-white/25"
+      style={{
+        boxShadow: `0 0 24px ${color}14`,
+        backgroundImage: `linear-gradient(135deg, ${color}0c, ${second}06)`,
+      }}
+    >
+      <div>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-3xl">{icon}</span>
+          {badge ? (
+            <span
+              className="rounded-full px-3 py-1 text-xs font-black"
+              style={{ color, background: `${color}18` }}
+            >
+              {badge}
+            </span>
+          ) : null}
+        </div>
+        <h3 className="mt-4 text-xl font-black">{title}</h3>
+        <p className="mt-2 text-sm leading-6 text-slate-400">{text}</p>
+      </div>
+    </button>
   );
 }
