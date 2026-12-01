@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -2154,7 +2154,7 @@ function AIView({
    REVIEW
 ========================================================= */
 
-type ExamSubject = "math" | "science" | "arabic" | "english" | "social" | "computer";
+type ExamSubject = "math" | "science" | "arabic" | "english" | "social" | "computer" | "islamic";
 type ExamDifficulty = "easy" | "medium" | "hard";
 type EducationStage = "primary" | "preparatory" | "secondary";
 type ExamQuestion = { id: string; q: string; answers: string[] };
@@ -2167,6 +2167,7 @@ const examSubjects: { id: ExamSubject; ar: string; en: string; emoji: string; de
   { id: "english", ar: "اللغة الإنجليزية", en: "English", emoji: "🔤", descriptionAr: "Grammar and vocabulary", descriptionEn: "Grammar and vocabulary" },
   { id: "social", ar: "الدراسات الاجتماعية", en: "Social Studies", emoji: "🌍", descriptionAr: "جغرافيا وتاريخ ومجتمع", descriptionEn: "Geography, history and society" },
   { id: "computer", ar: "الحاسب والتكنولوجيا", en: "Computer & Technology", emoji: "💻", descriptionAr: "الكمبيوتر والإنترنت والأمان", descriptionEn: "Computers, internet and safety" },
+  { id: "islamic", ar: "الدين الإسلامي", en: "Islamic Studies", emoji: "🕌", descriptionAr: "القرآن والعقيدة والعبادات والسيرة", descriptionEn: "Quran, creed, worship and biography" },
 ];
 
 function ReviewView({

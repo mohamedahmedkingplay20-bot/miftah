@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { readUsers, userIdFromToken, writeUsers } from "@/app/api/_lib";
 
-type Subject = "math" | "science" | "arabic" | "english" | "social" | "computer";
+type Subject = "math" | "science" | "arabic" | "english" | "social" | "computer" | "islamic";
 type Difficulty = "easy" | "medium" | "hard";
 type BankQuestion = { q: string; correct: string; wrong: string[] };
 type ExamQuestion = { id: string; q: string; answers: string[]; correctIndex: number };
@@ -52,4 +52,9 @@ const banks: Record<Subject, BankQuestion[]> = {
   english: [Q("What is the opposite of hot?", "Cold", "Tall", "Fast", "Big")],
   social: [Q("ما اسم النهر المشهور في مصر؟", "النيل", "الفرات", "دجلة", "الأمازون")],
   computer: [Q("أي مما يلي يُعد من وحدات الإدخال؟", "الفأرة", "الشاشة", "الطابعة", "السماعات")],
+  islamic: [
+    Q("كم عدد أركان الإسلام؟", "5", "4", "6", "7"), Q("ما أول سورة في القرآن الكريم؟", "الفاتحة", "البقرة", "الناس", "الإخلاص"),
+    Q("ما الركن الثاني من أركان الإسلام؟", "إقام الصلاة", "الزكاة", "صوم رمضان", "حج البيت"), Q("في أي شهر يُصام رمضان؟", "الشهر التاسع الهجري", "محرم", "شوال", "ذو الحجة"),
+    Q("كم عدد ركعات صلاة الفجر المفروضة؟", "ركعتان", "ثلاث ركعات", "أربع ركعات", "ركعة واحدة"), Q("ما اسم الكتاب الذي أُنزل على النبي محمد ﷺ؟", "القرآن الكريم", "التوراة", "الإنجيل", "الزبور")
+  ],
 };
