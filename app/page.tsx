@@ -31,6 +31,9 @@ type View =
   | "calculator"
   | "ai"
   | "review"
+  | "islamic"
+  | "christian"
+  | "books"
   | "plan"
   | "premium"
   | "settings";
@@ -695,6 +698,18 @@ export default function HomePage() {
             ar={isArabic}
             go={setView}
           />
+        )}
+
+                {view === "islamic" && (
+          <ReligionAndBooksSection mode="islamic" theme={theme} ar={isArabic} go={setView} />
+        )}
+
+        {view === "christian" && (
+          <ReligionAndBooksSection mode="christian" theme={theme} ar={isArabic} go={setView} />
+        )}
+
+        {view === "books" && (
+          <ReligionAndBooksSection mode="books" theme={theme} ar={isArabic} go={setView} />
         )}
 
         {view === "review" && (
@@ -2154,7 +2169,7 @@ function AIView({
    REVIEW
 ========================================================= */
 
-type ExamSubject = "math" | "science" | "arabic" | "english" | "social" | "computer" | "islamic";
+type ExamSubject = "math" | "science" | "arabic" | "english" | "social" | "computer" | "islamic" | "christian";
 type ExamDifficulty = "easy" | "medium" | "hard";
 type EducationStage = "primary" | "preparatory" | "secondary";
 type ExamQuestion = { id: string; q: string; answers: string[] };
@@ -2168,6 +2183,7 @@ const examSubjects: { id: ExamSubject; ar: string; en: string; emoji: string; de
   { id: "social", ar: "الدراسات الاجتماعية", en: "Social Studies", emoji: "🌍", descriptionAr: "جغرافيا وتاريخ ومجتمع", descriptionEn: "Geography, history and society" },
   { id: "computer", ar: "الحاسب والتكنولوجيا", en: "Computer & Technology", emoji: "💻", descriptionAr: "الكمبيوتر والإنترنت والأمان", descriptionEn: "Computers, internet and safety" },
   { id: "islamic", ar: "الدين الإسلامي", en: "Islamic Studies", emoji: "🕌", descriptionAr: "القرآن والعقيدة والعبادات والسيرة", descriptionEn: "Quran, creed, worship and biography" },
+  { id: "christian", ar: "الدين المسيحي", en: "Christian Studies", emoji: "✝️", descriptionAr: "الكتاب المقدس والتعاليم والقيم والمناسبات", descriptionEn: "Scripture, teachings, values and feasts" },
 ];
 
 function ReviewView({
@@ -3000,7 +3016,7 @@ function SettingsView({
               <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {themes.map((item) => {
                   const selected = themeId === item.id;
-                  const locked = Boolean(item.premium && !hasPremium);
+                  const locked = Boolean(item.premium && !hasPremium && !isOwner);
                   return <button key={item.id} onClick={() => { if (locked) { go("premium"); return; } setThemeId(item.id); }} aria-pressed={selected} className="rounded-3xl border p-4 text-start transition hover:-translate-y-1" style={{ borderColor: selected ? item.accent : "rgba(255,255,255,.1)", boxShadow: selected ? `0 0 25px ${item.accent}18` : "none" }}>
                     <div className={item.id === "rainbow" ? "rainbow-theme h-24 rounded-2xl" : "h-24 rounded-2xl"} style={item.id === "rainbow" ? {} : { background: `linear-gradient(135deg,${item.accent},${item.second})` }} />
                     <div className="mt-4 flex items-center justify-between gap-2"><span className="font-black">{item.name}</span>{locked ? <span className="text-xs font-black text-yellow-300">PREMIUM 🔒</span> : selected ? <span className="font-black" style={{ color: item.accent }}>✓</span> : item.premium ? <span className="text-xs font-black text-green-300">{ar ? "متاح" : "Unlocked"}</span> : null}</div>
@@ -3107,5 +3123,123 @@ function PageShell({
 
       {children}
     </section>
+  );
+}
+
+
+
+function ReligionAndBooksSection({
+  mode,
+  theme,
+  ar,
+  go,
+}: {
+  mode: "islamic" | "christian" | "books";
+  theme: Theme;
+  ar: boolean;
+  go: (view: View) => void;
+}) {
+  const [selectedSubject, setSelectedSubject] = useState<string>(mode === "christian" ? "christian" : "islamic");
+  const [selectedGrade, setSelectedGrade] = useState<string>("1");
+
+  const bookSubjects = [
+    { id: "islamic", label: ar ? "الدين الإسلامي" : "Islamic Studies", bookTitle: ar ? "كتاب التربية الدينية الإسلامية - منهج السنة الحالية" : "Islamic Education Book - Current Curriculum", pdfUrl: "https://moe.gov.eg" },
+    { id: "christian", label: ar ? "الدين المسيحي" : "Christian Studies", bookTitle: ar ? "كتاب التربية الدينية المسيحية - منهج السنة الحالية" : "Christian Education Book - Current Curriculum", pdfUrl: "https://moe.gov.eg" },
+    { id: "arabic", label: ar ? "اللغة العربية" : "Arabic", bookTitle: ar ? "كتاب اللغة العربية - منهج السنة الحالية" : "Arabic Book - Current Curriculum", pdfUrl: "https://moe.gov.eg" },
+    { id: "math", label: ar ? "الرياضيات" : "Mathematics", bookTitle: ar ? "كتاب الرياضيات - منهج السنة الحالية" : "Mathematics Book - Current Curriculum", pdfUrl: "https://moe.gov.eg" },
+    { id: "science", label: ar ? "العلوم" : "Science", bookTitle: ar ? "كتاب العلوم - منهج السنة الحالية" : "Science Book - Current Curriculum", pdfUrl: "https://moe.gov.eg" },
+    { id: "english", label: ar ? "اللغة الإنجليزية" : "English", bookTitle: ar ? "كتاب اللغة الإنجليزية - منهج السنة الحالية" : "English Book - Current Curriculum", pdfUrl: "https://moe.gov.eg" },
+  ];
+
+  const activeBook = bookSubjects.find((b) => b.id === selectedSubject) || bookSubjects[0];
+
+  const titleText =
+    mode === "islamic"
+      ? (ar ? "الدين الإسلامي" : "Islamic Studies")
+      : mode === "christian"
+      ? (ar ? "الدين المسيحي" : "Christian Studies")
+      : (ar ? "الكتب الدراسية" : "Books Library");
+
+  const subtitleText =
+    mode === "islamic"
+      ? (ar ? "قسم مستقل للدين الإسلامي يشمل الدروس والكتب والاختبارات." : "Dedicated Islamic studies section with lessons, books, and exams.")
+      : mode === "christian"
+      ? (ar ? "قسم مستقل للدين المسيحي يشمل الدروس والكتب والاختبارات." : "Dedicated Christian studies section with lessons, books, and exams.")
+      : (ar ? "اختر المادة ثم الصف الدراسي لعرض الكتاب وتحميله أو طباعته." : "Choose subject and grade to view, download, or print the book.");
+
+  return (
+    <PageShell title={titleText} subtitle={subtitleText} theme={theme} ar={ar} go={go}>
+      <div className="space-y-6">
+        <div className="rounded-3xl border border-cyan-400/20 bg-[#081120]/90 p-6 shadow-[0_0_40px_rgba(34,211,238,0.08)]">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block font-bold">
+              {ar ? "اختر المادة" : "Choose Subject"}
+              <select
+                value={selectedSubject}
+                onChange={(e) => setSelectedSubject(e.target.value)}
+                className="mt-2 w-full rounded-2xl border border-white/10 bg-[#030712] p-4 font-bold text-white"
+              >
+                {bookSubjects.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block font-bold">
+              {ar ? "اختر الصف الدراسي" : "Choose Grade"}
+              <select
+                value={selectedGrade}
+                onChange={(e) => setSelectedGrade(e.target.value)}
+                className="mt-2 w-full rounded-2xl border border-white/10 bg-[#030712] p-4 font-bold text-white"
+              >
+                {["1", "2", "3", "4", "5", "6"].map((g) => (
+                  <option key={g} value={g}>
+                    {ar ? `الصف ${g}` : `Grade ${g}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="mt-6 rounded-2xl border border-white/10 bg-black/30 p-5">
+            <div className="text-lg font-black text-cyan-300">
+              📘 {activeBook.bookTitle} — {ar ? `الصف ${selectedGrade}` : `Grade ${selectedGrade}`}
+            </div>
+            <p className="mt-2 text-sm text-slate-300">
+              {ar
+                ? "يمكنك فتح الكتاب مباشرة أو طباعته وحفظه كـ PDF من المتصفح."
+                : "You can open the book or print/save it as PDF from your browser."}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a
+                href={activeBook.pdfUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-2xl px-5 py-3 font-black text-white shadow-lg transition hover:-translate-y-0.5"
+                style={{ background: `linear-gradient(135deg,${theme.accent},${theme.second})` }}
+              >
+                {ar ? "تحميل / فتح الكتاب 📥" : "Open / Download Book 📥"}
+              </a>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="rounded-2xl border border-white/15 bg-white/5 px-5 py-3 font-black text-white transition hover:bg-white/10"
+              >
+                {ar ? "طباعة الكتاب 🖨️" : "Print Book 🖨️"}
+              </button>
+              <button
+                type="button"
+                onClick={() => go("review")}
+                className="rounded-2xl border border-cyan-400/30 bg-cyan-500/10 px-5 py-3 font-black text-cyan-200 transition hover:bg-cyan-500/20"
+              >
+                {ar ? "اختبار على هذه المادة 📝" : "Take Subject Exam 📝"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </PageShell>
   );
 }
