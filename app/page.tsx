@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useLanguage } from "@/components/LanguageProvider";
+import { useLanguage, SUPPORTED_LANGUAGES, type Language } from "@/components/LanguageProvider";
 
 type Category = "study" | "gaming" | "calculations" | string;
 
@@ -630,109 +630,92 @@ export default function HomePage() {
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 mt-3 w-64 overflow-hidden rounded-3xl border border-white/10 bg-[#081120]/95 p-2 shadow-2xl backdrop-blur-xl">
-              <div className="border-b border-white/10 px-4 py-4">
-                <div className="font-black">
+            <div className="absolute right-0 z-50 mt-3 w-72 space-y-1.5 rounded-3xl border border-white/15 bg-[#081120]/95 p-3 shadow-2xl backdrop-blur-xl">
+              <div className="border-b border-white/10 px-3 pb-3 pt-1">
+                <div className="truncate text-sm font-black text-white">
                   {user.name}
                 </div>
-
-                <div className="mt-1 text-xs text-slate-500">
+                <div className="mt-0.5 truncate text-xs text-slate-400">
                   @{user.username}
                 </div>
-
                 <div
-                  className="mt-2 text-xs font-bold"
-                  style={{
-                    color: theme.second,
-                  }}
+                  className="mt-2 text-xs font-extrabold"
+                  style={{ color: theme.second }}
                 >
                   Level {level} • {xp} XP
                 </div>
               </div>
 
               <button
+                type="button"
                 onClick={() => {
                   setView("settings");
                   setSettingsTab("account");
                   setMenuOpen(false);
                 }}
-                className="menu-item"
+                className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-start text-sm font-bold text-white transition hover:bg-white/10"
               >
-                {icon.user}{" "}
-                {isArabic
-                  ? "الحساب"
-                  : "Account"}
+                <span>{icon.user}</span>
+                <span>{isArabic ? "الحساب" : "Account"}</span>
               </button>
 
               <button
+                type="button"
                 onClick={() => {
                   setView("settings");
                   setSettingsTab("themes");
                   setMenuOpen(false);
                 }}
-                className="menu-item"
+                className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-start text-sm font-bold text-white transition hover:bg-white/10"
               >
-                {icon.theme}{" "}
-                {isArabic
-                  ? "الثيمات"
-                  : "Themes"}
+                <span>{icon.theme}</span>
+                <span>{isArabic ? "الثيمات والأشكال" : "Themes & Style"}</span>
               </button>
 
               <button
+                type="button"
+                onClick={() => {
+                  setView("settings");
+                  setSettingsTab("language");
+                  setMenuOpen(false);
+                }}
+                className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-start text-sm font-bold text-white transition hover:bg-white/10"
+              >
+                <span>{icon.language}</span>
+                <span>{isArabic ? "اللغة" : "Language"}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => {
                   setView("premium");
                   setMenuOpen(false);
                 }}
-                className="menu-item"
-                style={{ color: isOwner || hasPremium ? "#facc15" : undefined }}
+                className="flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-start text-sm font-bold transition hover:bg-white/10"
+                style={{ color: isOwner || hasPremium ? "#facc15" : "#ffffff" }}
               >
-                💎 {isArabic ? "Premium و Pro" : "Premium & Pro"}
-                {(isOwner || hasPremium) && <span className="ms-2 text-xs">✓</span>}
+                <span className="flex items-center gap-3">
+                  <span>💎</span>
+                  <span>{isArabic ? "Premium و Pro" : "Premium & Pro"}</span>
+                </span>
+                {(isOwner || hasPremium) && <span className="text-xs font-black">✓</span>}
               </button>
 
+              <div className="my-1.5 h-px bg-white/10" />
+
               <button
+                type="button"
                 onClick={() => {
-                  setView("settings");
-                  setSettingsTab("account");
                   setMenuOpen(false);
+                  logout();
                 }}
-                className="menu-item"
+                className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-start text-sm font-bold text-red-400 transition hover:bg-red-500/15"
               >
-                {icon.settings}{" "}
-                {isArabic ? "الإعدادات" : "Settings"}
-              </button>
-
-              <button
-                onClick={() => {
-                  setView("settings");
-                  setSettingsTab("notifications");
-                  setMenuOpen(false);
-                }}
-                className="menu-item"
-              >
-                {icon.notifications}{" "}
-                {isArabic
-                  ? "الإشعارات"
-                  : "Notifications"}
-              </button>
-
-              <div className="my-2 h-px bg-white/10" />
-
-              <button
-                onClick={logout}
-                className="menu-item text-red-400 hover:bg-red-500/10"
-              >
-                🚪{" "}
-                {isArabic
-                  ? "تسجيل الخروج"
-                  : "Logout"}
+                <span>🚪</span>
+                <span>{isArabic ? "تسجيل الخروج" : "Logout"}</span>
               </button>
             </div>
           )}
-        </div>
-      
-        <div className="flex flex-1 justify-center">
-          <TopCenterClock ar={isArabic} />
         </div>
       </header>
 
@@ -1017,7 +1000,7 @@ export default function HomePage() {
               setNotificationsEnabled(enabled);
               try { localStorage.setItem("miftah-notifications", enabled ? "on" : "off"); } catch {}
             }}
-            setLanguage={setLanguage}
+            setLanguage={(lang: Language) => setLanguage(lang)}
             durationMinutes={studyDurationMinutes}
             setDurationMinutes={(value) => {
               setStudyDurationMinutes(value);
@@ -2547,7 +2530,7 @@ function SettingsView({
   setThemeId: (value: string) => void;
   notifications: boolean;
   setNotificationsEnabled: (enabled: boolean) => void;
-  setLanguage: (value: "ar" | "en") => void;
+  setLanguage: (value: Language) => void;
   durationMinutes: number;
   setDurationMinutes: (value: number) => void;
   logout: () => Promise<void>;
@@ -2730,6 +2713,43 @@ function SettingsView({
           )}
 
           {tab === "language" && (
+        <div className="space-y-4 rounded-3xl border border-white/10 bg-[#081120]/90 p-6">
+          <div className="text-base font-black text-cyan-300">
+            {ar ? "اختر لغة الموقع" : "Choose Site Language"}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+            {SUPPORTED_LANGUAGES.map((item) => {
+              const active = (ar ? "ar" : "en") === item.code;
+              return (
+                <button
+                  key={item.code}
+                  type="button"
+                  onClick={() => (setLanguage as (l: Language) => void)(item.code)}
+                  className="flex items-center justify-between rounded-2xl border px-4 py-3.5 text-start text-sm font-black transition"
+                  style={
+                    active
+                      ? {
+                          background: `linear-gradient(135deg,${theme.accent},${theme.second})`,
+                          color: "#fff",
+                          borderColor: "transparent",
+                        }
+                      : {
+                          background: "#030712",
+                          color: "#e2e8f0",
+                          borderColor: "rgba(255,255,255,0.12)",
+                        }
+                  }
+                >
+                  <span>{item.nativeName}</span>
+                  <span className="text-xs opacity-80">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {false && (
             <>
               <h2 className="text-3xl font-black">{ar ? "لغة مِفتاح" : "Miftah language"}</h2>
               <p className="mt-2 text-slate-500">{ar ? "غيّر اللغة من هنا؛ الاختيار يُحفظ من نظام اللغة الحالي." : "Change the interface language here."}</p>

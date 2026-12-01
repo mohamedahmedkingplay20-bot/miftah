@@ -8,7 +8,20 @@ import {
   type ReactNode,
 } from "react";
 
-type Language = "ar" | "en";
+export type Language = "ar" | "en" | "de" | "it" | "fr" | "es";
+
+export const SUPPORTED_LANGUAGES: {
+  code: Language;
+  label: string;
+  nativeName: string;
+}[] = [
+  { code: "ar", label: "Arabic", nativeName: "العربية" },
+  { code: "en", label: "English", nativeName: "English" },
+  { code: "de", label: "German", nativeName: "Deutsch" },
+  { code: "it", label: "Italian", nativeName: "Italiano" },
+  { code: "fr", label: "French", nativeName: "Français" },
+  { code: "es", label: "Spanish", nativeName: "Español" },
+];
 
 type LanguageContextType = {
   language: Language;
@@ -22,9 +35,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>("ar");
 
   useEffect(() => {
-    const saved = localStorage.getItem("miftah-language");
-
-    if (saved === "ar" || saved === "en") {
+    const saved = localStorage.getItem("miftah-language") as Language | null;
+    if (saved && SUPPORTED_LANGUAGES.some((l) => l.code === saved)) {
       setLanguageState(saved);
     }
   }, []);
@@ -34,9 +46,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   }, [language]);
 
-  function setLanguage(language: Language) {
-    setLanguageState(language);
-    localStorage.setItem("miftah-language", language);
+  function setLanguage(nextLang: Language) {
+    setLanguageState(nextLang);
+    try {
+      localStorage.setItem("miftah-language", nextLang);
+    } catch {}
   }
 
   return (
