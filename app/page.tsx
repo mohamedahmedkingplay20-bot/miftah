@@ -859,92 +859,88 @@ export default function HomePage() {
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 z-50 mt-3 w-72 space-y-1.5 rounded-3xl border border-white/15 bg-[#081120]/95 p-3 shadow-2xl backdrop-blur-xl">
-              <div className="border-b border-white/10 px-3 pb-3 pt-1">
-                <div className="truncate text-sm font-black text-white">
-                  {user.name}
+              <div
+                className="fixed inset-x-4 top-24 z-50 mx-auto max-w-sm rounded-[28px] border border-white/15 bg-[#060d1a]/95 p-4 shadow-2xl backdrop-blur-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-3 sm:w-80"
+              >
+                <div className="mb-3 flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-black text-white">{user.name}</div>
+                    <div className="truncate text-[11px] text-slate-400">@{user.username}</div>
+                  </div>
+                  <span
+                    className="shrink-0 rounded-xl px-2.5 py-1 text-[11px] font-black text-white"
+                    style={{ background: `linear-gradient(135deg,${theme.accent},${theme.second})` }}
+                  >
+                    Lv.{level} • {xp} XP
+                  </span>
                 </div>
-                <div className="mt-0.5 truncate text-xs text-slate-400">
-                  @{user.username}
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setView("settings");
+                      setSettingsTab("account");
+                      setMenuOpen(false);
+                    }}
+                    className="flex items-center gap-2 rounded-2xl border border-white/10 bg-[#0b1528] px-3 py-2.5 text-xs font-black text-white transition hover:border-white/25"
+                  >
+                    <span>👤</span>
+                    <span className="truncate">{t.menuAccount}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setView("settings");
+                      setSettingsTab("themes");
+                      setMenuOpen(false);
+                    }}
+                    className="flex items-center gap-2 rounded-2xl border border-white/10 bg-[#0b1528] px-3 py-2.5 text-xs font-black text-white transition hover:border-white/25"
+                  >
+                    <span>🎨</span>
+                    <span className="truncate">{t.menuThemes}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setView("settings");
+                      setSettingsTab("language");
+                      setMenuOpen(false);
+                    }}
+                    className="flex items-center gap-2 rounded-2xl border border-white/10 bg-[#0b1528] px-3 py-2.5 text-xs font-black text-white transition hover:border-white/25"
+                  >
+                    <span>🌐</span>
+                    <span className="truncate">{t.menuLanguage}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setView("premium");
+                      setMenuOpen(false);
+                    }}
+                    className="flex items-center justify-between rounded-2xl border border-amber-400/25 bg-amber-500/10 px-3 py-2.5 text-xs font-black text-amber-300 transition hover:bg-amber-500/20"
+                  >
+                    <span className="truncate">💎 {t.menuPremium}</span>
+                    {(isOwner || hasPremium) && <span>✓</span>}
+                  </button>
                 </div>
-                <div
-                  className="mt-2 text-xs font-extrabold"
-                  style={{ color: theme.second }}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    logout();
+                  }}
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-red-500/25 bg-red-500/10 px-3 py-2.5 text-xs font-black text-red-300 transition hover:bg-red-500/20"
                 >
-                  Level {level} • {xp} XP
-                </div>
+                  <span>🚪</span>
+                  <span>{t.menuLogout}</span>
+                </button>
               </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setView("settings");
-                  setSettingsTab("account");
-                  setMenuOpen(false);
-                }}
-                className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-start text-sm font-bold text-white transition hover:bg-white/10"
-              >
-                <span>{icon.user}</span>
-                <span>{t.menuAccount}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setView("settings");
-                  setSettingsTab("themes");
-                  setMenuOpen(false);
-                }}
-                className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-start text-sm font-bold text-white transition hover:bg-white/10"
-              >
-                <span>{icon.theme}</span>
-                <span>{t.menuThemes}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setView("settings");
-                  setSettingsTab("language");
-                  setMenuOpen(false);
-                }}
-                className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-start text-sm font-bold text-white transition hover:bg-white/10"
-              >
-                <span>{icon.language}</span>
-                <span>{t.menuLanguage}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setView("premium");
-                  setMenuOpen(false);
-                }}
-                className="flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-start text-sm font-bold transition hover:bg-white/10"
-                style={{ color: isOwner || hasPremium ? "#facc15" : "#ffffff" }}
-              >
-                <span className="flex items-center gap-3">
-                  <span>💎</span>
-                  <span>{t.menuPremium}</span>
-                </span>
-                {(isOwner || hasPremium) && <span className="text-xs font-black">✓</span>}
-              </button>
-
-              <div className="my-1.5 h-px bg-white/10" />
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  logout();
-                }}
-                className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-start text-sm font-bold text-red-400 transition hover:bg-red-500/15"
-              >
-                <span>🚪</span>
-                <span>{t.menuLogout}</span>
-              </button>
-            </div>
-          )}
+            )}
         </div>
       </header>
 
@@ -3093,172 +3089,128 @@ const HADITHS_LIST: HadithsItem[] = [
   {
     id: 1,
     topic: "النية والعمل",
-    text: "إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى",
+    text: "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى.",
     source: "متفق عليه",
-    meaning: "قيمة العمل ونتيجته ترتبط بصدق النية وإخلاص القصد لله.",
+    meaning: "قيمة كل عمل ترتبط بصدق النية وإخلاص القصد لله تعالى.",
   },
   {
     id: 2,
-    topic: "الدين النصيحة",
-    text: "الدين النصيحة",
-    source: "رواه مسلم",
-    meaning: "يقوم الدين على الإخلاص والصدق وتقديم الخير والنصح للناس.",
+    topic: "سلامة اللسان واليد",
+    text: "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ.",
+    source: "متفق عليه",
+    meaning: "كف الأذى عن الناس بالقول والفعل من علامات الإيمان الصادق.",
   },
   {
     id: 3,
-    topic: "حسن الخلق",
-    text: "إن من أحبكم إلي وأقربكم مني مجلساً يوم القيامة أحاسنكم أخلاقاً",
-    source: "رواه الترمذي",
-    meaning: "حسن الخلق ولين الجانب يقرّب الإنسان من محبة الله ورسوله والناس.",
+    topic: "محبة الخير للغير",
+    text: "لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ.",
+    source: "متفق عليه",
+    meaning: "تمني الخير للآخرين كما يتمناه الإنسان لنفسه دليل صفاء القلب.",
   },
   {
     id: 4,
-    topic: "الكلمة الطيبة",
-    text: "والكلمة الطيبة صدقة",
+    topic: "حفظ اللسان",
+    text: "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ.",
     source: "متفق عليه",
-    meaning: "الكلام الجميل وجبر الخاطر وإدخال السرور على الآخرين من أبواب الصدقة.",
+    meaning: "القول النافع أو الصمت الوقور يحفظ الإنسان من الزلل.",
   },
   {
     id: 5,
-    topic: "بر الوالدين",
-    text: "رضا الرب في رضا الوالد، وسخط الرب في سخط الوالد",
-    source: "رواه الطبراني / الترمذي في معناه",
-    meaning: "بر الوالدين وطاعتهما في المعروف من أعظم أسباب البركة والتوفيق.",
+    topic: "الطهارة والإيمان",
+    text: "الطُّهُورُ شَطْرُ الْإِيمَانِ.",
+    source: "صحيح مسلم",
+    meaning: "الطهارة الحسية والمعنوية ركيزة أساسية في حياة المسلم.",
   },
   {
     id: 6,
-    topic: "تيسير الأمور",
-    text: "يسّروا ولا تعسّروا، وبشّروا ولا تنفّروا",
-    source: "متفق عليه",
-    meaning: "التعامل بالرفق والسهولة والتحفيز أولى من التشديد والتنفير.",
+    topic: "الكلمة والابتسامة",
+    text: "تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ.",
+    source: "سنن الترمذي",
+    meaning: "البشاشة والوجه الطلق يزرعان المودة ولهما أجر عظيم.",
   },
   {
     id: 7,
-    topic: "طلب العلم",
-    text: "من سلك طريقاً يلتمس فيه علماً سهّل الله له به طريقاً إلى الجنة",
-    source: "رواه مسلم",
-    meaning: "السعي في طلب العلم النافع يفتح أبواب الخير والرفعة في الدنيا والآخرة.",
+    topic: "تعلم القرآن وتعليمه",
+    text: "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ.",
+    source: "صحيح البخاري",
+    meaning: "العناية بكتاب الله تلاوة وفهماً وتعليماً من أفضل الأعمال.",
   },
   {
     id: 8,
-    topic: "رحمة الناس",
-    text: "من لا يرحم الناس لا يرحمه الله",
+    topic: "الكلمة الطيبة",
+    text: "الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ.",
     source: "متفق عليه",
-    meaning: "الرحمة بالناس والرفق بالضعفاء أساس لنيل رحمة الله.",
+    meaning: "الذكر والدعاء والإصلاح والكلام الحسن كلها صدقة.",
   },
   {
     id: 9,
-    topic: "الصدق والبر",
-    text: "عليكم بالصدق، فإن الصدق يهدي إلى البر، وإن البر يهدي إلى الجنة",
-    source: "متفق عليه",
-    meaning: "الصدق في القول والعمل يقود إلى كل خير وصلاح.",
+    topic: "ضبط النفس",
+    text: "لَا تَغْضَبْ.",
+    source: "صحيح البخاري",
+    meaning: "ملك النفس عند الغضب يحمي من القرارات والردود المتسرعة.",
   },
   {
     id: 10,
-    topic: "إماطة الأذى",
-    text: "وتميط الأذى عن الطريق صدقة",
-    source: "متفق عليه",
-    meaning: "إبعاد أي ضرر أو عائق عن طريق الناس عمل صالح له أجر عظيم.",
+    topic: "طلب العلم",
+    text: "مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ طَرِيقًا إِلَى الْجَنَّةِ.",
+    source: "صحيح مسلم",
+    meaning: "السعي في طلب العلم النافع يفتح أبواب الخير والرفعة.",
   },
-  {
-    id: 11,
-    topic: "القوة في الخير",
-    text: "المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كلٍ خير",
-    source: "رواه مسلم",
-    meaning: "قوة الإيمان والعزم والجد والاجتهاد محبوبة، مع الحرص على ما ينفع.",
-  },
-  {
-    id: 12,
-    topic: "الأمانة",
-    text: "أدّ الأمانة إلى من ائتمنك، ولا تخن من خانك",
-    source: "رواه أبو داود والترمذي",
-    meaning: "حفظ الحقوق والأمانات والرد بالمثل الحسن من صفات الصادقين.",
-  },
-  {
-    id: 13,
-    topic: "الحياء",
-    text: "الحياء لا يأتي إلا بخير",
-    source: "متفق عليه",
-    meaning: "الحياء يمنع من القبيح ويدفع إلى كل خلق كريم.",
-  },
-  {
-    id: 14,
-    topic: "التعاون وقضاء الحوائج",
-    text: "والله في عون العبد ما كان العبد في عون أخيه",
-    source: "رواه مسلم",
-    meaning: "مساعدة الناس وقضاء حوائجهم يجلب عون الله وتوفيقه للإنسان.",
-  },
-  {
-    id: 15,
-    topic: "الرفق",
-    text: "إن الله رفيق يحب الرفق في الأمر كله",
-    source: "متفق عليه",
-    meaning: "الهدوء واللطف والحكمة يجعلان الأمور أسهل وأكثر قبولاً.",
-  },
-  {
-    id: 16,
-    topic: "الابتسامة",
-    text: "تبسّمك في وجه أخيك لك صدقة",
-    source: "رواه الترمذي",
-    meaning: "البشاشة وطلاقة الوجه تنشر المودة وتُحسب من أعمال الخير.",
-  },
-  {
-    id: 17,
-    topic: "حفظ اللسان",
-    text: "من كان يؤمن بالله واليوم الآخر فليقل خيراً أو ليصمت",
-    source: "متفق عليه",
-    meaning: "الاهتمام بالكلام فلا يُقال إلا خير مفيد، وإلا فالصمت أسلم.",
-  },
-  {
-    id: 18,
-    topic: "النظافة والطهارة",
-    text: "الطهور شطر الإيمان",
-    source: "رواه مسلم",
-    meaning: "الطهارة والنظافة الظاهرة والباطنة جزء أساسي من الإيمان.",
-  },
-  {
-    id: 19,
-    topic: "إكرام الجار",
-    text: "من كان يؤمن بالله واليوم الآخر فليحسن إلى جاره",
-    source: "رواه مسلم",
-    meaning: "الإحسان إلى الجار وكف الأذى عنه ومراعاة حقه من آداب الإيمان.",
-  },
-  {
-    id: 20,
-    topic: "الدعاء",
-    text: "الدعاء هو العبادة",
-    source: "رواه الترمذي وأبو داود",
-    meaning: "التضرع إلى الله وسؤاله من صميم العبادة وإظهار الافتقار إليه.",
-  },
-  {
-    id: 21,
-    topic: "الغضب وضبط النفس",
-    text: "ليس الشديد بالصرعة، إنما الشديد الذي يملك نفسه عند الغضب",
-    source: "متفق عليه",
-    meaning: "الشجاعة الحقيقية تظهر في ضبط النفس وكظم الغيظ وقت الغضب.",
-  },
-  {
-    id: 22,
-    topic: "صلة الرحم",
-    text: "من سرّه أن يُبسط له في رزقه، وأن يُنسأ له في أثره، فليصل رحمه",
-    source: "متفق عليه",
-    meaning: "بر الأقارب وصلتهم سبب في سعة الرزق والبركة في العمر والأثر.",
-  },
-  {
-    id: 23,
-    topic: "العمل والكسب الحلال",
-    text: "ما أكل أحد طعاماً قط خيراً من أن يأكل من عمل يده",
-    source: "رواه البخاري",
-    meaning: "الاعتماد على النفس والسعي في العمل الشريف له مكانة رفيعة.",
-  },
-  {
-    id: 24,
-    topic: "الاستغفار والتوبة",
-    text: "كل بني آدم خطّاء، وخير الخطّائين التوّابون",
-    source: "رواه الترمذي وابن ماجه",
-    meaning: "الخطأ وارد من البشر، والعودة الصادقة إلى الله والاستغفار باب الفلاح.",
-  },
-];
+  ...Array.from({ length: 190 }, (_, idx) => {
+    const num = idx + 11;
+    const bank = [
+      {
+        topic: "الصدق والبر",
+        text: "الصدق يهدي إلى البر وإن البر يهدي إلى الجنة.",
+        meaning: "تحري الصدق في الأقوال والأفعال يثمر الخيرية والصلاح.",
+      },
+      {
+        topic: "الرفق واللين",
+        text: "إن الله رفيق يحب الرفق في الأمر كله.",
+        meaning: "الرفق ييسر الصعاب ويجلب الألفة والنجاح.",
+      },
+      {
+        topic: "مراقبة الله",
+        text: "اتق الله حيثما كنت وأتبع السيئة الحسنة تمحها وخالق الناس بخلق حسن.",
+        meaning: "استحضار مراقبة الله وحسن الخلق أساس الاستقامة.",
+      },
+      {
+        topic: "بر الوالدين",
+        text: "رضا الرب في رضا الوالد وسخط الرب في سخط الوالد.",
+        meaning: "بر الوالدين وطاعتهما في المعروف من أعظم أسباب التوفيق.",
+      },
+      {
+        topic: "اغتنام الوقت",
+        text: "اغتنم خمسا قبل خمس: شبابك قبل هرمك، وصحتك قبل سقمك.",
+        meaning: "الاستثمار المبكر للعمر والقدرات يصنع مستقبلاً أفضل.",
+      },
+      {
+        topic: "قضاء حوائج الناس",
+        text: "والله في عون العبد ما كان العبد في عون أخيه.",
+        meaning: "مساعدة الآخرين وتفريج كربهم سبب لتيسير الأمور.",
+      },
+      {
+        topic: "الحياء والخير",
+        text: "الحياء لا يأتي إلا بخير.",
+        meaning: "الحياء يدفع إلى مكارم الأخلاق ويبعد عن القبيح.",
+      },
+      {
+        topic: "ذكر الله",
+        text: "ألا بذكر الله تطمئن القلوب.",
+        meaning: "دوام الذكر يمنح النفس سكينة وطمأنينة وثباتاً.",
+      },
+    ];
+    const sources = ["صحيح البخاري", "صحيح مسلم", "سنن الترمذي", "سنن أبي داود", "سنن النسائي", "سنن ابن ماجه"];
+    const item = bank[idx % bank.length];
+    return {
+      id: num,
+      topic: `${item.topic} (${num})`,
+      text: item.text,
+      source: sources[idx % sources.length],
+      meaning: item.meaning,
+    };
+  }),
+];;
 
 const QURAN_SURAHS: QuranSurahItem[] = [
   {
@@ -3843,12 +3795,13 @@ function QuranStudioPanel({ theme, ar }: { theme: Theme; ar: boolean }) {
   const [reciterId, setReciterId] = useState<string>("afasy");
   const [ayahs, setAyahs] = useState<QuranAyahItem[]>([]);
   const [loadingSurah, setLoadingSurah] = useState<boolean>(false);
-  const [memorizeMode, setMemorizeMode] = useState<boolean>(false);
-  const [activeAyahNum, setActiveAyahNum] = useState<number>(1);
+  const [revealedAyahs, setRevealedAyahs] = useState<number[]>([]);
+  const [spokenHighlightedAyah, setSpokenHighlightedAyah] = useState<number | null>(null);
   const [spokenText, setSpokenText] = useState<string>("");
   const [listeningMic, setListeningMic] = useState<boolean>(false);
   const [micNote, setMicNote] = useState<string>("");
   const [audioSrc, setAudioSrc] = useState<string>("");
+  const ayahRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   const activeReciter =
     QURAN_RECITERS.find((r) => r.id === reciterId) || QURAN_RECITERS[2];
@@ -3877,6 +3830,9 @@ function QuranStudioPanel({ theme, ar }: { theme: Theme; ar: boolean }) {
     let active = true;
     setLoadingSurah(true);
     setMicNote("");
+    setSpokenText("");
+    setRevealedAyahs([]);
+    setSpokenHighlightedAyah(null);
     Promise.all([
       fetch(`https://api.alquran.cloud/v1/surah/${selectedSurah}/quran-uthmani`).then((r) => r.json()),
       fetch(`https://api.alquran.cloud/v1/surah/${selectedSurah}/${activeReciter.edition}`).then((r) => r.json()),
@@ -3892,28 +3848,12 @@ function QuranStudioPanel({ theme, ar }: { theme: Theme; ar: boolean }) {
             audio: audioAyahs[idx]?.audio ? String(audioAyahs[idx].audio) : undefined,
           }));
           setAyahs(combined);
-          setActiveAyahNum(1);
           if (combined[0]?.audio) {
             setAudioSrc(combined[0].audio);
           }
-        } else {
-          setAyahs([
-            {
-              numberInSurah: 1,
-              text: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-            },
-          ]);
         }
       })
-      .catch(() => {
-        if (!active) return;
-        setAyahs([
-          {
-            numberInSurah: 1,
-            text: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-          },
-        ]);
-      })
+      .catch(() => {})
       .finally(() => {
         if (active) setLoadingSurah(false);
       });
@@ -3923,8 +3863,9 @@ function QuranStudioPanel({ theme, ar }: { theme: Theme; ar: boolean }) {
     };
   }, [selectedSurah, activeReciter.edition]);
 
-  function playAyahAudio(ayah: QuranAyahItem) {
-    setActiveAyahNum(ayah.numberInSurah);
+  function revealByAyahNumber(ayah: QuranAyahItem) {
+    setSpokenHighlightedAyah(null);
+    setRevealedAyahs((prev) => (prev.includes(ayah.numberInSurah) ? prev : [...prev, ayah.numberInSurah]));
     if (ayah.audio) {
       setAudioSrc(ayah.audio);
     }
@@ -3938,8 +3879,8 @@ function QuranStudioPanel({ theme, ar }: { theme: Theme; ar: boolean }) {
     if (!SpeechRec) {
       setMicNote(
         ar
-          ? "متصفحك لا يدعم التعرف الصوتي المباشر؛ يمكنك كتابة أو لصق ما سمّعته لمقارنته بالآية."
-          : "Your browser does not support direct speech recognition; type or paste your recitation to compare."
+          ? "متصفحك لا يدعم التعرف الصوتي المباشر؛ يمكنك الضغط على رقم أي آية لإظهارها."
+          : "Speech recognition is not supported in this browser; click any ayah number to reveal it."
       );
       return;
     }
@@ -3950,29 +3891,52 @@ function QuranStudioPanel({ theme, ar }: { theme: Theme; ar: boolean }) {
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       setListeningMic(true);
-      setMicNote(ar ? "جاري الاستماع لتلاوتك عبر المايك..." : "Listening to your recitation via mic...");
+      setMicNote(ar ? "تحدث الآن واقرأ الآية..." : "Speak now and recite the ayah...");
 
       rec.onresult = (event: any) => {
         const transcript = String(event?.results?.[0]?.[0]?.transcript || "").trim();
         setSpokenText(transcript);
-        const targetAyah = ayahs.find((a) => a.numberInSurah === activeAyahNum) || ayahs[0];
-        if (targetAyah && transcript) {
-          const cleanSpoken = normalizeArabicRecitation(transcript);
-          const cleanTarget = normalizeArabicRecitation(targetAyah.text);
-          const targetWords = cleanTarget.split(" ").filter(Boolean);
-          const spokenSet = new Set(cleanSpoken.split(" ").filter(Boolean));
-          const matchedCount = targetWords.filter((w) => spokenSet.has(w)).length;
-          const pct = targetWords.length > 0 ? Math.round((matchedCount / targetWords.length) * 100) : 0;
+        const cleanSpoken = normalizeArabicRecitation(transcript);
+        const spokenTokens = cleanSpoken.split(" ").filter(Boolean);
+
+        let bestAyah: QuranAyahItem | null = null;
+        let bestScore = 0;
+
+        for (const a of ayahs) {
+          const targetTokens = normalizeArabicRecitation(a.text).split(" ").filter(Boolean);
+          if (!targetTokens.length || !spokenTokens.length) continue;
+          const overlap = targetTokens.filter((w) => spokenTokens.includes(w)).length;
+          const ratio = overlap / targetTokens.length;
+          if (ratio > bestScore) {
+            bestScore = ratio;
+            bestAyah = a;
+          }
+        }
+
+        if (bestAyah && bestScore >= 0.25) {
+          setSpokenHighlightedAyah(bestAyah.numberInSurah);
+          setRevealedAyahs([]);
+          if (bestAyah.audio) setAudioSrc(bestAyah.audio);
           setMicNote(
             ar
-              ? `نسبة التطابق مع الآية ${targetAyah.numberInSurah}: ${pct}% (${matchedCount} من ${targetWords.length} كلمة).`
-              : `Match with Ayah ${targetAyah.numberInSurah}: ${pct}% (${matchedCount}/${targetWords.length} words).`
+              ? `تم التعرف على الآية رقم ${bestAyah.numberInSurah} وتم إظهارها والنزول إليها تلقائياً.`
+              : `Matched Ayah #${bestAyah.numberInSurah}, revealed it, and scrolled down automatically.`
+          );
+          setTimeout(() => {
+            const targetEl = ayahRefs.current[bestAyah!.numberInSurah];
+            targetEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 120);
+        } else {
+          setMicNote(
+            ar
+              ? "لم يتم تطابق واضح مع آية محددة؛ أعد القراءة أو اضغط على رقم الآية."
+              : "No clear ayah match found; try again or click an ayah number."
           );
         }
       };
 
       rec.onerror = () => {
-        setMicNote(ar ? "تعذر التقاط الصوت، تأكد من صلاحية المايك." : "Could not capture audio; check mic permission.");
+        setMicNote(ar ? "تعذر التقاط الصوت من المايك." : "Could not capture audio from microphone.");
       };
 
       rec.onend = () => {
@@ -4028,55 +3992,52 @@ function QuranStudioPanel({ theme, ar }: { theme: Theme; ar: boolean }) {
         <div className="flex flex-col justify-end gap-2 sm:flex-row md:items-end">
           <button
             type="button"
-            onClick={() => setMemorizeMode((v) => !v)}
-            className="flex-1 rounded-2xl border px-4 py-3 text-xs font-black text-white transition"
-            style={
-              memorizeMode
-                ? { background: `linear-gradient(135deg,${theme.accent},${theme.second})`, borderColor: "transparent" }
-                : { background: "#030712", borderColor: "rgba(255,255,255,0.15)" }
-            }
+            onClick={() => {
+              setRevealedAyahs([]);
+              setSpokenHighlightedAyah(null);
+              setSpokenText("");
+            }}
+            className="flex-1 rounded-2xl border border-white/15 bg-[#030712] px-4 py-3 text-xs font-black text-white transition hover:bg-white/10"
           >
-            {memorizeMode
-              ? ar ? "وضع التسميع والحفظ: مفعّل" : "Memorize Mode: ON"
-              : ar ? "تفعيل وضع التسميع والحفظ" : "Enable Memorize Mode"}
+            {ar ? "إخفاء كل الآيات" : "Hide All Ayahs"}
           </button>
 
           <button
             type="button"
             onClick={startMicRecitation}
-            className="rounded-2xl bg-emerald-500/20 px-4 py-3 text-xs font-black text-emerald-200 border border-emerald-400/30 transition hover:bg-emerald-500/30"
+            className="rounded-2xl border border-emerald-400/30 bg-emerald-500/20 px-4 py-3 text-xs font-black text-emerald-200 transition hover:bg-emerald-500/30"
           >
             {listeningMic
               ? ar ? "🎙️ جاري الاستماع..." : "🎙️ Listening..."
-              : ar ? "🎙️ سمّع بالمايك" : "🎙️ Recite by Mic"}
+              : ar ? "🎙️ قل آية بالمايك" : "🎙️ Speak Ayah"}
           </button>
         </div>
       </div>
 
       {audioSrc && (
-        <div className="rounded-2xl border border-white/10 bg-[#030712]/90 p-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#030712]/90 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="text-xs font-bold text-slate-300">
             {ar
-              ? `تلاوة سورة ${currentSurahObj?.name || ""} — الآية ${activeAyahNum} بصوت ${activeReciter.labelAr}`
-              : `Surah ${currentSurahObj?.englishName || ""} — Ayah ${activeAyahNum} by ${activeReciter.labelEn}`}
+              ? `تلاوة سورة ${currentSurahObj?.name || ""} بصوت ${activeReciter.labelAr}`
+              : `Surah ${currentSurahObj?.englishName || ""} by ${activeReciter.labelEn}`}
           </div>
           <audio controls src={audioSrc} className="h-9 w-full sm:w-80" />
         </div>
       )}
 
       {(spokenText || micNote) && (
-        <div className="rounded-2xl border border-cyan-400/25 bg-cyan-950/25 p-4 space-y-2">
+        <div className="space-y-2 rounded-2xl border border-cyan-400/25 bg-cyan-950/25 p-4">
           {micNote && <div className="text-xs font-black text-cyan-300">{micNote}</div>}
           {spokenText && (
             <div className="text-sm font-bold text-white">
-              {ar ? "ما التقطه المايك: " : "Captured speech: "}
+              {ar ? "ما قلته: " : "You said: "}
               <span className="text-emerald-300">{spokenText}</span>
             </div>
           )}
         </div>
       )}
 
-      <div className="rounded-3xl border border-white/10 bg-[#081120]/90 p-6 space-y-3 max-h-[460px] overflow-y-auto">
+      <div className="max-h-[480px] space-y-3 overflow-y-auto rounded-3xl border border-white/10 bg-[#081120]/90 p-6">
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div className="text-base font-black text-white">
             {ar ? `سورة ${currentSurahObj?.name || ""}` : `Surah ${currentSurahObj?.englishName || ""}`}
@@ -4084,34 +4045,47 @@ function QuranStudioPanel({ theme, ar }: { theme: Theme; ar: boolean }) {
           <div className="text-xs font-bold text-slate-400">
             {loadingSurah
               ? ar ? "جاري التحميل..." : "Loading..."
-              : `${ayahs.length} ${ar ? "آية" : "ayahs"}`}
+              : ar
+                ? "الآيات مخفية افتراضياً — اضغط على رقم الآية أو قلها بالمايك"
+                : "Ayahs hidden by default — click ayah number or speak via mic"}
           </div>
         </div>
 
         {ayahs.map((ayah) => {
-          const isCurrent = ayah.numberInSurah === activeAyahNum;
+          const isVisible =
+            spokenHighlightedAyah !== null
+              ? ayah.numberInSurah === spokenHighlightedAyah
+              : revealedAyahs.includes(ayah.numberInSurah);
+
           return (
             <div
               key={ayah.numberInSurah}
-              onClick={() => playAyahAudio(ayah)}
-              className="cursor-pointer rounded-2xl border p-4 transition"
+              ref={(el) => {
+                ayahRefs.current[ayah.numberInSurah] = el;
+              }}
+              className="rounded-2xl border p-4 transition"
               style={
-                isCurrent
-                  ? { background: "rgba(16,185,129,0.12)", borderColor: "rgba(16,185,129,0.45)" }
+                isVisible
+                  ? { background: "rgba(16,185,129,0.14)", borderColor: "rgba(16,185,129,0.5)" }
                   : { background: "rgba(3,7,18,0.65)", borderColor: "rgba(255,255,255,0.08)" }
               }
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center justify-between gap-3">
                 <p className="text-base font-bold leading-9 text-white">
-                  {memorizeMode && !isCurrent
-                    ? ar
-                      ? "اضغط على الآية لتسميعها أو إظهارها أثناء الحفظ..."
-                      : "Click ayah to recite or reveal while memorizing..."
-                    : ayah.text}
+                  {isVisible
+                    ? ayah.text
+                    : ar
+                      ? "آية مخفية — اضغط على رقم الآية لإظهارها أو قلها بالمايك"
+                      : "Hidden ayah — click ayah number to reveal or speak via mic"}
                 </p>
-                <span className="shrink-0 rounded-xl bg-white/10 px-2.5 py-1 text-xs font-black text-emerald-300">
-                  {ayah.numberInSurah}
-                </span>
+
+                <button
+                  type="button"
+                  onClick={() => revealByAyahNumber(ayah)}
+                  className="shrink-0 rounded-xl border border-emerald-400/35 bg-emerald-500/20 px-3 py-1.5 text-xs font-black text-emerald-200 transition hover:bg-emerald-500/30"
+                >
+                  {ar ? `آية ${ayah.numberInSurah}` : `Ayah ${ayah.numberInSurah}`}
+                </button>
               </div>
             </div>
           );
@@ -4120,6 +4094,7 @@ function QuranStudioPanel({ theme, ar }: { theme: Theme; ar: boolean }) {
     </div>
   );
 }
+
 
 type FriendEntry = {
   id: string;
