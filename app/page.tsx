@@ -25,7 +25,7 @@ type User = {
 };
 
 type View =
-  | "home" | "enjoy"
+  | "home" | "enjoy" | "islamic"
   | "study"
   | "gaming"
   | "calculator"
@@ -947,64 +947,185 @@ export default function HomePage() {
     );
   }
 
-  if (!user) {
+  if (view === "islamic") {
+    const [islamicTab, setIslamicTab] = useState<"hadiths" | "quran" | "chat">("hadiths");
+    const [hadithSearch, setHadithSearch] = useState<string>("");
+    const [islamicInput, setIslamicInput] = useState<string>("");
+    const [islamicMessages, setIslamicMessages] = useState<Array<{ role: "user" | "assistant"; text: string }>>([
+      {
+        role: "assistant",
+        text: isArabic
+          ? "أهلاً بك في شات المعلم الإسلامي. اسأل عن أي حديث أو معنى أو درس."
+          : "Welcome to Islamic Teacher Chat. Ask about any hadith, meaning, or lesson.",
+      },
+    ]);
+
+    const filteredHadiths = (typeof HADITHS_LIST !== "undefined" ? HADITHS_LIST : []).filter((h: any) => {
+      const q = hadithSearch.trim();
+      if (!q) return true;
+      const hay = `${h.title || ""} ${h.text || ""} ${h.narrator || ""} ${h.source || ""}`;
+      return hay.includes(q);
+    });
+
     return (
-      <main
-        dir="rtl"
-        className="min-h-screen overflow-hidden bg-[#030712] text-white"
-      >
-        <div className="pointer-events-none fixed inset-0">
-          <div
-            className="absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full blur-[140px]"
-            style={{
-              background: theme.accent,
-              opacity: 0.12,
-            }}
-          />
-
-          <div
-            className="absolute -right-40 top-[30%] h-[500px] w-[500px] rounded-full blur-[150px]"
-            style={{
-              background: theme.second,
-              opacity: 0.1,
-            }}
-          />
-        </div>
-
-        <div className="relative z-10 mx-auto flex min-h-screen max-w-5xl items-center justify-center px-6">
-          <div className="w-full rounded-[35px] border border-white/10 bg-[#091221]/95 p-10 text-center shadow-2xl">
-            <div className="text-7xl">
-              {icon.key}
+      <main dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-[#030712] text-white">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[30px] border border-white/10 bg-[#07101f]/95 p-6">
+            <div>
+              <div className="text-xs font-black tracking-widest text-emerald-300">MIFTAH</div>
+              <h1 className="mt-1 text-2xl font-black text-white sm:text-3xl">
+                {isArabic ? "الدين الإسلامي" : "Islamic Studies"}
+              </h1>
+              <p className="mt-1 text-xs text-slate-400">
+                {isArabic
+                  ? "اختر بين الأحاديث النبوية، والقرآن الكريم، أو شات المعلم لشرح الدروس."
+                  : "Choose between Hadiths, Holy Quran, or Teacher Chat."}
+              </p>
             </div>
-
-            <h1 className="mt-7 text-5xl font-black">
-              أهلاً بك في مِفتاح
-            </h1>
-
-            <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-400">
-              سجّل الدخول عشان تدخل حسابك وتكمل تقدمك وXP ومهامك.
-            </p>
-
-            <div className="mt-9 flex flex-wrap justify-center gap-3">
-              <Link
-                href="/login"
-                className="rounded-2xl px-8 py-4 font-black text-white shadow-xl transition hover:-translate-y-1"
-                style={{
-                  background:
-                    `linear-gradient(135deg,${theme.accent},${theme.second})`,
-                }}
-              >
-                تسجيل الدخول
-              </Link>
-
-              <Link
-                href="/signup"
-                className="rounded-2xl border border-white/10 bg-white/[0.04] px-8 py-4 font-bold transition hover:bg-white/[0.08]"
-              >
-                إنشاء حساب
-              </Link>
-            </div>
+            <button
+              type="button"
+              onClick={() => setView("home")}
+              className="rounded-2xl border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-black text-white transition hover:bg-white/15"
+            >
+              {isArabic ? "← الرئيسية" : "← Home"}
+            </button>
           </div>
+
+          <div className="mb-6 grid gap-3 sm:grid-cols-3">
+            <button
+              type="button"
+              onClick={() => setIslamicTab("hadiths")}
+              className="rounded-2xl border px-5 py-4 text-sm font-black transition"
+              style={
+                islamicTab === "hadiths"
+                  ? { background: "#10b981", borderColor: "#10b981", color: "#03130d" }
+                  : { background: "#07101f", borderColor: "rgba(255,255,255,0.1)", color: "#e2e8f0" }
+              }
+            >
+              {isArabic ? "أحاديث" : "Hadiths"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIslamicTab("quran")}
+              className="rounded-2xl border px-5 py-4 text-sm font-black transition"
+              style={
+                islamicTab === "quran"
+                  ? { background: "#10b981", borderColor: "#10b981", color: "#03130d" }
+                  : { background: "#07101f", borderColor: "rgba(255,255,255,0.1)", color: "#e2e8f0" }
+              }
+            >
+              {isArabic ? "القرآن الكريم" : "Holy Quran"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIslamicTab("chat")}
+              className="rounded-2xl border px-5 py-4 text-sm font-black transition"
+              style={
+                islamicTab === "chat"
+                  ? { background: "#10b981", borderColor: "#10b981", color: "#03130d" }
+                  : { background: "#07101f", borderColor: "rgba(255,255,255,0.1)", color: "#e2e8f0" }
+              }
+            >
+              {isArabic ? "شات المعلم" : "Teacher Chat"}
+            </button>
+          </div>
+
+          {islamicTab === "hadiths" && (
+            <div className="space-y-4 rounded-[30px] border border-white/10 bg-[#07101f]/95 p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="text-base font-black text-emerald-300">
+                  {isArabic
+                    ? `الأحاديث النبوية (${filteredHadiths.length} حديث)`
+                    : `Hadiths (${filteredHadiths.length})`}
+                </div>
+                <input
+                  type="text"
+                  value={hadithSearch}
+                  onChange={(e) => setHadithSearch(e.target.value)}
+                  placeholder={isArabic ? "ابحث في الأحاديث..." : "Search hadiths..."}
+                  className="w-full rounded-2xl border border-white/10 bg-[#030712] px-4 py-2.5 text-xs font-bold text-white outline-none focus:border-emerald-400 sm:w-72"
+                />
+              </div>
+
+              <div className="max-h-[520px] space-y-3 overflow-y-auto pr-1">
+                {filteredHadiths.map((h: any, idx: number) => (
+                  <div
+                    key={h.id ?? idx}
+                    className="rounded-2xl border border-white/10 bg-[#030712]/85 p-4"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs font-black text-emerald-300">
+                      <span>{h.title || `حديث #${idx + 1}`}</span>
+                      <span className="text-[11px] text-slate-400">{h.source || ""}</span>
+                    </div>
+                    <p className="mt-2 text-sm font-bold leading-7 text-white">{h.text}</p>
+                    {h.narrator && (
+                      <div className="mt-1.5 text-[11px] text-slate-400">{h.narrator}</div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {islamicTab === "quran" && (
+            <div className="rounded-[30px] border border-white/10 bg-[#07101f]/95 p-6">
+              <QuranStudioPanel theme={theme} ar={isArabic} />
+            </div>
+          )}
+
+          {islamicTab === "chat" && (
+            <div className="space-y-4 rounded-[30px] border border-white/10 bg-[#07101f]/95 p-6">
+              <div className="text-base font-black text-emerald-300">
+                {isArabic ? "شات المعلم الإسلامي" : "Islamic Teacher Chat"}
+              </div>
+              <div className="max-h-[340px] space-y-2.5 overflow-y-auto rounded-2xl border border-white/10 bg-[#030712]/80 p-4">
+                {(islamicMessages || []).map((m: any, idx: number) => (
+                  <div
+                    key={idx}
+                    className={`rounded-xl px-4 py-2.5 text-xs font-bold leading-6 ${
+                      m.role === "user"
+                        ? "bg-emerald-500/20 text-emerald-100"
+                        : "bg-white/5 text-slate-200"
+                    }`}
+                  >
+                    {m.text}
+                  </div>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={islamicInput}
+                  onChange={(e) => setIslamicInput(e.target.value)}
+                  placeholder={isArabic ? "اسأل المعلم عن حديث أو حكم أو درس..." : "Ask the teacher..."}
+                  className="flex-1 rounded-2xl border border-white/10 bg-[#030712] px-4 py-3 text-xs font-bold text-white outline-none focus:border-emerald-400"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const txt = islamicInput.trim();
+                    if (!txt) return;
+                    setIslamicMessages((prev: any[]) => [
+                      ...prev,
+                      { role: "user", text: txt },
+                      {
+                        role: "assistant",
+                        text: isArabic
+                          ? `بخصوص «${txt}»: راجع المعنى العام للنص وطبّقه في عملك اليومي، ويمكنك البحث في الأحاديث أو فتح القرآن الكريم للمتابعة.`
+                          : `Regarding "${txt}": review the core meaning and explore Hadiths or Quran Studio.`,
+                      },
+                    ]);
+                    setIslamicInput("");
+                  }}
+                  className="rounded-2xl bg-emerald-500 px-5 py-3 text-xs font-black text-slate-950 transition hover:bg-emerald-400"
+                >
+                  {isArabic ? "إرسال" : "Send"}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </main>
     );
@@ -1091,16 +1212,16 @@ export default function HomePage() {
                   `linear-gradient(135deg,${theme.accent},${theme.second})`,
               }}
             >
-              {user.name.charAt(0).toUpperCase()}
+              {user?.name.charAt(0).toUpperCase()}
             </div>
 
             <div className="hidden text-start sm:block">
               <div className="text-xs font-black">
-                {user.name}
+                {user?.name ?? ""}
               </div>
 
               <div className="text-[10px] text-slate-500">
-                {user.username}
+                {user?.username ?? ""}
               </div>
             </div>
 
@@ -1110,88 +1231,84 @@ export default function HomePage() {
           </button>
 
           {menuOpen && (
-              <div
-                className="fixed inset-x-4 top-24 z-50 mx-auto max-w-sm rounded-[28px] border border-white/15 bg-[#060d1a]/95 p-4 shadow-2xl backdrop-blur-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-3 sm:w-80"
-              >
-                <div className="mb-3 flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-black text-white">{user.name}</div>
-                    <div className="truncate text-[11px] text-slate-400">@{user.username}</div>
-                  </div>
-                  <span
-                    className="shrink-0 rounded-xl px-2.5 py-1 text-[11px] font-black text-white"
-                    style={{ background: `linear-gradient(135deg,${theme.accent},${theme.second})` }}
-                  >
-                    Lv.{level} • {xp} XP
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setView("settings");
-                      setSettingsTab("account");
-                      setMenuOpen(false);
-                    }}
-                    className="flex items-center gap-2 rounded-2xl border border-white/10 bg-[#0b1528] px-3 py-2.5 text-xs font-black text-white transition hover:border-white/25"
-                  >
-                    <span>👤</span>
-                    <span className="truncate">{t.menuAccount}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setView("settings");
-                      setSettingsTab("themes");
-                      setMenuOpen(false);
-                    }}
-                    className="flex items-center gap-2 rounded-2xl border border-white/10 bg-[#0b1528] px-3 py-2.5 text-xs font-black text-white transition hover:border-white/25"
-                  >
-                    <span>🎨</span>
-                    <span className="truncate">{t.menuThemes}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setView("settings");
-                      setSettingsTab("language");
-                      setMenuOpen(false);
-                    }}
-                    className="flex items-center gap-2 rounded-2xl border border-white/10 bg-[#0b1528] px-3 py-2.5 text-xs font-black text-white transition hover:border-white/25"
-                  >
-                    <span>🌐</span>
-                    <span className="truncate">{t.menuLanguage}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setView("premium");
-                      setMenuOpen(false);
-                    }}
-                    className="flex items-center justify-between rounded-2xl border border-amber-400/25 bg-amber-500/10 px-3 py-2.5 text-xs font-black text-amber-300 transition hover:bg-amber-500/20"
-                  >
-                    <span className="truncate">💎 {t.menuPremium}</span>
-                    {(isOwner || hasPremium) && <span>✓</span>}
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    logout();
-                  }}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-red-500/25 bg-red-500/10 px-3 py-2.5 text-xs font-black text-red-300 transition hover:bg-red-500/20"
+                <div
+                  dir={isArabic ? "rtl" : "ltr"}
+                  className="absolute left-0 top-full z-50 mt-2 w-72 rounded-3xl border border-white/15 bg-[#07101f]/98 p-3.5 shadow-2xl"
                 >
-                  <span>🚪</span>
-                  <span>{t.menuLogout}</span>
-                </button>
-              </div>
-            )}
+                  <div className="mb-3 flex items-center justify-between rounded-2xl border border-white/10 bg-[#030712] px-3 py-2.5">
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-black text-white">{user?.name ?? ""}</div>
+                      <div className="truncate text-[11px] text-slate-400">@{user?.username ?? ""}</div>
+                    </div>
+                    <span className="shrink-0 rounded-xl bg-emerald-500/20 px-2.5 py-1 text-[11px] font-black text-emerald-300">
+                      Lv.{level} • {xp} XP
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setSettingsTab("account");
+                        setView("settings");
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-[#030712]/80 px-3.5 py-2.5 text-xs font-black text-white transition hover:border-cyan-400"
+                    >
+                      <span>{isArabic ? "👤 الحساب والإعدادات" : "👤 Account & Settings"}</span>
+                      <span>›</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setSettingsTab("themes");
+                        setView("settings");
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-[#030712]/80 px-3.5 py-2.5 text-xs font-black text-white transition hover:border-cyan-400"
+                    >
+                      <span>{isArabic ? "🎨 الثيمات" : "🎨 Themes"}</span>
+                      <span>›</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setMenuOpen(false);
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-[#030712]/80 px-3.5 py-2.5 text-xs font-black text-white transition hover:border-cyan-400"
+                    >
+                      <span>{isArabic ? "🌐 اللغة (English)" : "🌐 Language (العربية)"}</span>
+                      <span>↻</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setView("enjoy");
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl border border-cyan-400/25 bg-cyan-500/10 px-3.5 py-2.5 text-xs font-black text-cyan-200 transition hover:bg-cyan-500/20"
+                    >
+                      <span>{isArabic ? "🎧 قسم استماع والألعاب" : "🎧 Listen & Enjoy"}</span>
+                      <span>›</span>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      logout();
+                    }}
+                    className="mt-3 flex w-full items-center justify-center rounded-xl border border-red-500/30 bg-red-500/15 px-3.5 py-2.5 text-xs font-black text-red-300 transition hover:bg-red-500/25"
+                  >
+                    {t.menuLogout}
+                  </button>
+                </div>
+              )}
         </div>
       </header>
 
@@ -1401,7 +1518,7 @@ export default function HomePage() {
           />
         )}
 
-                {view === "islamic" && (
+                {(view as string) === "islamic" && (
           <ReligionAndBooksSection mode="islamic" theme={theme} ar={isArabic} go={setView} />
         )}
 
@@ -1436,7 +1553,7 @@ export default function HomePage() {
             theme={theme}
             ar={isArabic}
             go={setView}
-            user={user}
+            user={user!}
             isOwner={isOwner}
             hasPremium={hasPremium}
             level={level}
@@ -1449,7 +1566,7 @@ export default function HomePage() {
             ar={isArabic}
             tab={settingsTab}
             setTab={setSettingsTab}
-            user={user}
+            user={user!}
             isOwner={isOwner}
             hasPremium={hasPremium}
             themeId={themeId}
@@ -3139,7 +3256,7 @@ function SettingsView({
               <label className="mt-5 block font-bold">Nickname</label>
               <input value={nickname} onChange={(e) => setNickname(e.target.value)} className="mt-2 w-full rounded-2xl border border-white/10 bg-black/20 p-4 outline-none focus:border-white/30" placeholder={ar ? "اكتب لقبك" : "Enter a nickname"} maxLength={40} />
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"><div className="text-xs text-slate-500">Username</div><div className="mt-1 font-bold">@{user.username}</div></div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"><div className="text-xs text-slate-500">Username</div><div className="mt-1 font-bold">@{user?.username ?? ""}</div></div>
                 <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"><div className="text-xs text-slate-500">Email</div><div className="mt-1 break-all font-bold">{user.email}</div></div>
               </div>
               <button onClick={saveProfile} disabled={saving} className="mt-6 rounded-2xl px-7 py-4 font-black text-white disabled:opacity-50" style={{ background: `linear-gradient(135deg,${theme.accent},${theme.second})` }}>{saving ? (ar ? "جاري الحفظ..." : "Saving...") : (ar ? "حفظ التغييرات" : "Save changes")}</button>
