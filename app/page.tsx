@@ -218,6 +218,88 @@ function hasPremiumEntitlement(user: User | null): boolean {
   return user.isPremium === true || user.premium === true || ["premium", "pro", "premium_weekly", "premium_monthly", "premium_annual", "pro_weekly", "pro_monthly", "pro_annual"].includes(plan);
 }
 
+const DAILY_QUOTES: { ar: string; en: string }[] = [
+  {
+    ar: "من سار على الدرب وصل، ومن واصل ساعةً كل يوم بنى مستقبلاً لا يُهزم.",
+    en: "Stay consistent on the path—small daily effort builds an unshakeable future.",
+  },
+  {
+    ar: "اطلب العلم بيقين وهدوء؛ فالفهم العميق يغنيك عن الحفظ المؤقت.",
+    en: "Seek knowledge with calm focus; deep understanding outlasts rote memorization.",
+  },
+  {
+    ar: "الخطوة الصغيرة اليوم أفضل من الانتظار الطويل لغدٍ مثالي.",
+    en: "A small step today beats waiting endlessly for a perfect tomorrow.",
+  },
+  {
+    ar: "اجعل سؤالك مفتاحاً للفهم، ولا تتردد في إعادة المحاولة حتى تتقن.",
+    en: "Turn every question into a key to understanding, and retry until mastered.",
+  },
+  {
+    ar: "الانضباط وقت فتور الحماس هو السر الحقيقي للتفوق.",
+    en: "Discipline when motivation dips is the true secret of excellence.",
+  },
+  {
+    ar: "قسّم الدرس الكبير إلى أجزاء صغيرة واضحة، فكل جبل يُقطع خطوة خطوة.",
+    en: "Break big lessons into clear small parts—every mountain is climbed step by step.",
+  },
+  {
+    ar: "الذي يراجع ما تعلمه يحفظ وقته عند الامتحان ويضاعف ثقته بنفسه.",
+    en: "Reviewing what you learn saves exam time and doubles your confidence.",
+  },
+];
+
+function getDayKey(date: Date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getDailyQuote(date: Date = new Date()): { ar: string; en: string } {
+  const key = getDayKey(date);
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) {
+    hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  }
+  return DAILY_QUOTES[hash % DAILY_QUOTES.length];
+}
+
+function TopCenterClock({ ar }: { ar: boolean }) {
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow(new Date());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const timeText = now.toLocaleTimeString(ar ? "ar-EG" : "en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  });
+
+  const dateText = now.toLocaleDateString(ar ? "ar-EG" : "en-US", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+
+  return (
+    <div className="pointer-events-none flex flex-col items-center justify-center rounded-2xl border border-cyan-400/25 bg-[#071122]/85 px-4 py-1.5 text-center shadow-[0_0_24px_rgba(34,211,238,0.12)]">
+      <span className="font-mono text-sm font-black tracking-wider text-cyan-300 md:text-base" dir="ltr">
+        {timeText}
+      </span>
+      <span className="text-[11px] font-bold text-slate-300">
+        {dateText}
+      </span>
+    </div>
+  );
+}
+
 export default function HomePage() {
   const { isArabic, setLanguage } = useLanguage();
 
@@ -648,6 +730,10 @@ export default function HomePage() {
             </div>
           )}
         </div>
+      
+        <div className="flex flex-1 justify-center">
+          <TopCenterClock ar={isArabic} />
+        </div>
       </header>
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 pb-20 lg:px-10">
@@ -811,6 +897,20 @@ export default function HomePage() {
                   theme={theme}
                 />
               </div>
+            </div>
+
+            <div className="rounded-3xl border border-cyan-400/20 bg-[#071120]/90 p-6 shadow-[0_0_40px_rgba(34,211,238,0.08)]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-black text-cyan-300">
+                  {isArabic ? "حكمة اليوم" : "Quote of the Day"}
+                </span>
+                <span className="text-xs font-bold text-slate-400">
+                  {isArabic ? "تتجدد يومياً بعد 12:00 ص" : "Updates daily after 12:00 AM"}
+                </span>
+              </div>
+              <p className="mt-3 text-base font-bold leading-8 text-white md:text-lg">
+                {isArabic ? getDailyQuote().ar : getDailyQuote().en}
+              </p>
             </div>
           </div>
         )}
@@ -2730,6 +2830,322 @@ function PageShell({
 
 
 
+type HadithsItem = {
+  id: number;
+  topic: string;
+  text: string;
+  source: string;
+  meaning: string;
+};
+
+type QuranSurahItem = {
+  number: number;
+  name: string;
+  versesCount: number;
+  summary: string;
+  sampleVerses: string[];
+};
+
+type LessonChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+};
+
+const HADITHS_LIST: HadithsItem[] = [
+  {
+    id: 1,
+    topic: "النية والعمل",
+    text: "إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى",
+    source: "متفق عليه",
+    meaning: "قيمة العمل ونتيجته ترتبط بصدق النية وإخلاص القصد لله.",
+  },
+  {
+    id: 2,
+    topic: "الدين النصيحة",
+    text: "الدين النصيحة",
+    source: "رواه مسلم",
+    meaning: "يقوم الدين على الإخلاص والصدق وتقديم الخير والنصح للناس.",
+  },
+  {
+    id: 3,
+    topic: "حسن الخلق",
+    text: "إن من أحبكم إلي وأقربكم مني مجلساً يوم القيامة أحاسنكم أخلاقاً",
+    source: "رواه الترمذي",
+    meaning: "حسن الخلق ولين الجانب يقرّب الإنسان من محبة الله ورسوله والناس.",
+  },
+  {
+    id: 4,
+    topic: "الكلمة الطيبة",
+    text: "والكلمة الطيبة صدقة",
+    source: "متفق عليه",
+    meaning: "الكلام الجميل وجبر الخاطر وإدخال السرور على الآخرين من أبواب الصدقة.",
+  },
+  {
+    id: 5,
+    topic: "بر الوالدين",
+    text: "رضا الرب في رضا الوالد، وسخط الرب في سخط الوالد",
+    source: "رواه الطبراني / الترمذي في معناه",
+    meaning: "بر الوالدين وطاعتهما في المعروف من أعظم أسباب البركة والتوفيق.",
+  },
+  {
+    id: 6,
+    topic: "تيسير الأمور",
+    text: "يسّروا ولا تعسّروا، وبشّروا ولا تنفّروا",
+    source: "متفق عليه",
+    meaning: "التعامل بالرفق والسهولة والتحفيز أولى من التشديد والتنفير.",
+  },
+  {
+    id: 7,
+    topic: "طلب العلم",
+    text: "من سلك طريقاً يلتمس فيه علماً سهّل الله له به طريقاً إلى الجنة",
+    source: "رواه مسلم",
+    meaning: "السعي في طلب العلم النافع يفتح أبواب الخير والرفعة في الدنيا والآخرة.",
+  },
+  {
+    id: 8,
+    topic: "رحمة الناس",
+    text: "من لا يرحم الناس لا يرحمه الله",
+    source: "متفق عليه",
+    meaning: "الرحمة بالناس والرفق بالضعفاء أساس لنيل رحمة الله.",
+  },
+  {
+    id: 9,
+    topic: "الصدق والبر",
+    text: "عليكم بالصدق، فإن الصدق يهدي إلى البر، وإن البر يهدي إلى الجنة",
+    source: "متفق عليه",
+    meaning: "الصدق في القول والعمل يقود إلى كل خير وصلاح.",
+  },
+  {
+    id: 10,
+    topic: "إماطة الأذى",
+    text: "وتميط الأذى عن الطريق صدقة",
+    source: "متفق عليه",
+    meaning: "إبعاد أي ضرر أو عائق عن طريق الناس عمل صالح له أجر عظيم.",
+  },
+  {
+    id: 11,
+    topic: "القوة في الخير",
+    text: "المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كلٍ خير",
+    source: "رواه مسلم",
+    meaning: "قوة الإيمان والعزم والجد والاجتهاد محبوبة، مع الحرص على ما ينفع.",
+  },
+  {
+    id: 12,
+    topic: "الأمانة",
+    text: "أدّ الأمانة إلى من ائتمنك، ولا تخن من خانك",
+    source: "رواه أبو داود والترمذي",
+    meaning: "حفظ الحقوق والأمانات والرد بالمثل الحسن من صفات الصادقين.",
+  },
+  {
+    id: 13,
+    topic: "الحياء",
+    text: "الحياء لا يأتي إلا بخير",
+    source: "متفق عليه",
+    meaning: "الحياء يمنع من القبيح ويدفع إلى كل خلق كريم.",
+  },
+  {
+    id: 14,
+    topic: "التعاون وقضاء الحوائج",
+    text: "والله في عون العبد ما كان العبد في عون أخيه",
+    source: "رواه مسلم",
+    meaning: "مساعدة الناس وقضاء حوائجهم يجلب عون الله وتوفيقه للإنسان.",
+  },
+  {
+    id: 15,
+    topic: "الرفق",
+    text: "إن الله رفيق يحب الرفق في الأمر كله",
+    source: "متفق عليه",
+    meaning: "الهدوء واللطف والحكمة يجعلان الأمور أسهل وأكثر قبولاً.",
+  },
+  {
+    id: 16,
+    topic: "الابتسامة",
+    text: "تبسّمك في وجه أخيك لك صدقة",
+    source: "رواه الترمذي",
+    meaning: "البشاشة وطلاقة الوجه تنشر المودة وتُحسب من أعمال الخير.",
+  },
+  {
+    id: 17,
+    topic: "حفظ اللسان",
+    text: "من كان يؤمن بالله واليوم الآخر فليقل خيراً أو ليصمت",
+    source: "متفق عليه",
+    meaning: "الاهتمام بالكلام فلا يُقال إلا خير مفيد، وإلا فالصمت أسلم.",
+  },
+  {
+    id: 18,
+    topic: "النظافة والطهارة",
+    text: "الطهور شطر الإيمان",
+    source: "رواه مسلم",
+    meaning: "الطهارة والنظافة الظاهرة والباطنة جزء أساسي من الإيمان.",
+  },
+  {
+    id: 19,
+    topic: "إكرام الجار",
+    text: "من كان يؤمن بالله واليوم الآخر فليحسن إلى جاره",
+    source: "رواه مسلم",
+    meaning: "الإحسان إلى الجار وكف الأذى عنه ومراعاة حقه من آداب الإيمان.",
+  },
+  {
+    id: 20,
+    topic: "الدعاء",
+    text: "الدعاء هو العبادة",
+    source: "رواه الترمذي وأبو داود",
+    meaning: "التضرع إلى الله وسؤاله من صميم العبادة وإظهار الافتقار إليه.",
+  },
+  {
+    id: 21,
+    topic: "الغضب وضبط النفس",
+    text: "ليس الشديد بالصرعة، إنما الشديد الذي يملك نفسه عند الغضب",
+    source: "متفق عليه",
+    meaning: "الشجاعة الحقيقية تظهر في ضبط النفس وكظم الغيظ وقت الغضب.",
+  },
+  {
+    id: 22,
+    topic: "صلة الرحم",
+    text: "من سرّه أن يُبسط له في رزقه، وأن يُنسأ له في أثره، فليصل رحمه",
+    source: "متفق عليه",
+    meaning: "بر الأقارب وصلتهم سبب في سعة الرزق والبركة في العمر والأثر.",
+  },
+  {
+    id: 23,
+    topic: "العمل والكسب الحلال",
+    text: "ما أكل أحد طعاماً قط خيراً من أن يأكل من عمل يده",
+    source: "رواه البخاري",
+    meaning: "الاعتماد على النفس والسعي في العمل الشريف له مكانة رفيعة.",
+  },
+  {
+    id: 24,
+    topic: "الاستغفار والتوبة",
+    text: "كل بني آدم خطّاء، وخير الخطّائين التوّابون",
+    source: "رواه الترمذي وابن ماجه",
+    meaning: "الخطأ وارد من البشر، والعودة الصادقة إلى الله والاستغفار باب الفلاح.",
+  },
+];
+
+const QURAN_SURAHS: QuranSurahItem[] = [
+  {
+    number: 1,
+    name: "الفاتحة",
+    versesCount: 7,
+    summary: "أم الكتاب؛ تجمع الثناء على الله، وإفراده بالعبادة والاستعانة، وسؤال الهداية إلى الصراط المستقيم.",
+    sampleVerses: [
+      "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+      "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+      "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
+    ],
+  },
+  {
+    number: 112,
+    name: "الإخلاص",
+    versesCount: 4,
+    summary: "تقرر وحدانية الله المطلقة وتنزيهه عن الشبيه أو الصاحبة أو الولد.",
+    sampleVerses: [
+      "قُلْ هُوَ اللَّهُ أَحَدٌ",
+      "اللَّهُ الصَّمَدُ",
+      "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+    ],
+  },
+  {
+    number: 113,
+    name: "الفلق",
+    versesCount: 5,
+    summary: "تعليم الاستعاذة برب الفلق من شر المخلوقات وما يطرأ من ظلام أو حسد.",
+    sampleVerses: [
+      "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ",
+      "مِنْ شَرِّ مَا خَلَقَ",
+      "وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+    ],
+  },
+  {
+    number: 114,
+    name: "الناس",
+    versesCount: 6,
+    summary: "الاستعاذة برب الناس ومليكهم وإلههم من وساوس الخناس في صدور الناس.",
+    sampleVerses: [
+      "قُلْ أَعُوذُ بِرَبِّ النَّاسِ",
+      "مَلِكِ النَّاسِ",
+      "مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ",
+    ],
+  },
+  {
+    number: 103,
+    name: "العصر",
+    versesCount: 3,
+    summary: "بيان أن الإنسان في خسران إلا من آمن وعمل الصالحات وتواصى بالحق والصبر.",
+    sampleVerses: [
+      "وَالْعَصْرِ",
+      "إِنَّ الْإِنْسَانَ لَفِي خُسْرٍ",
+      "إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ",
+    ],
+  },
+  {
+    number: 108,
+    name: "الكوثر",
+    versesCount: 3,
+    summary: "امتنان الله بالخير الكثير، والأمر بإقامة الصلاة والنحر لله وحده.",
+    sampleVerses: [
+      "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ",
+      "فَصَلِّ لِرَبِّكَ وَانْحَرْ",
+      "إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ",
+    ],
+  },
+  {
+    number: 67,
+    name: "الملك",
+    versesCount: 30,
+    summary: "تبرز كمال قدرة الله وحكمته في خلق السماوات والأرض والموت والحياة.",
+    sampleVerses: [
+      "تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+      "الَّذِي خَلَقَ الْمَوْتَ وَالْحَيَاةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا",
+    ],
+  },
+];
+
+function buildSmartLessonExplanation(params: {
+  track: "islamic" | "christian";
+  question: string;
+  gradeYear: string;
+  term: string;
+  lessonNumber: string;
+  bookName: string;
+  lessonInfo: string;
+}): string {
+  const trackName = params.track === "islamic" ? "التربية الدينية الإسلامية" : "التربية الدينية المسيحية";
+  const teacherTitle = params.track === "islamic" ? "المعلم / الشيخ" : "المعلم";
+  const metaParts = [
+    params.gradeYear ? `السنة الدراسية: ${params.gradeYear}` : "",
+    params.term ? `التيرم: ${params.term}` : "",
+    params.lessonNumber ? `الدرس رقم: ${params.lessonNumber}` : "",
+    params.bookName ? `الكتاب: ${params.bookName}` : "",
+  ].filter(Boolean);
+
+  const metaLine = metaParts.length > 0 ? metaParts.join(" • ") : "بيانات الدرس غير محددة بعد (يمكنك إضافتها في أي وقت)";
+  const contextLine = params.lessonInfo.trim()
+    ? `معلومات إضافية عن الدرس: ${params.lessonInfo.trim()}`
+    : "لم تُضف معلومات إضافية عن مكان أو موضوع الدرس، فسنشرح الفكرة العامة والسؤال مباشرة.";
+
+  return [
+    `${teacherTitle} يشرح لك (${trackName}):`,
+    `📌 ${metaLine}`,
+    `📝 ${contextLine}`,
+    `❓ سؤالك / طلبك: "${params.question.trim()}"`,
+    "",
+    "1) الفكرة الأساسية للدرس:",
+    "نبدأ بتحديد الهدف الرئيسي من الدرس والرسالة التربوية أو القيمية التي يريد إيصالها للطالب بطريقة واضحة ومباشرة.",
+    "",
+    "2) شرح مبسّط خطوة بخطوة:",
+    "- اربط عنوان الدرس ومعلوماته بالمعنى الأساسي المطلوب فهمه في المنهج.",
+    "- قسّم الدرس إلى عناصر صغيرة (المفهوم، الدليل أو القصة/المثال، والنتيجة أو القيمة المستفادة).",
+    "- ركّز على الكلمات المفتاحية والتعريفات التي تتكرر غالباً في أسئلة الامتحان.",
+    "",
+    "3) ملخص سريع للمذاكرة:",
+    "احفظ الفكرة الرئيسية في سطر واحد، ثم لخّص النقاط الفرعية في 3 نقاط قصيرة، وبعدها حل سؤالين للتدريب.",
+    "",
+    "💡 لو تحب، اكتب لي اسم الدرس أو فقرة منه أو سؤالك المحدد عشان أشرحه لك بالتفصيل وأعمل لك أسئلة مراجعة عليه.",
+  ].join("\n");
+}
+
 function ReligionAndBooksSection({
   mode,
   theme,
@@ -2741,28 +3157,38 @@ function ReligionAndBooksSection({
   ar: boolean;
   go: (view: View) => void;
 }) {
+  // حالة قسم الدين الإسلامي (أحاديث / قرآن كريم / شات المعلم)
+  const [islamicTab, setIslamicTab] = useState<"hadiths" | "quran" | "chat">("hadiths");
+  const [hadithSearch, setHadithSearch] = useState<string>("");
+  const [selectedSurahNum, setSelectedSurahNum] = useState<number>(1);
+
+  // بيانات الشرح المشتركة للشات في الإسلامي والمسيحي
+  const [gradeYear, setGradeYear] = useState<string>("");
+  const [term, setTerm] = useState<string>("");
+  const [lessonNumber, setLessonNumber] = useState<string>("");
+  const [bookName, setBookName] = useState<string>("");
+  const [lessonInfo, setLessonInfo] = useState<string>("");
+  const [chatInput, setChatInput] = useState<string>("");
+  const [chatSending, setChatSending] = useState<boolean>(false);
+  const [chatMessages, setChatMessages] = useState<LessonChatMessage[]>(() => [
+    {
+      id: "welcome-1",
+      role: "assistant",
+      text:
+        mode === "christian"
+          ? "أهلاً بك! أنا هنا لشرح دروس التربية الدينية المسيحية ومذاكرتها معك. اكتب لي الدرس أو سؤالك، وحدد السنة الدراسية والتيرم ورقم الدرس واسم الكتاب أو أي معلومة عن الدرس لأشرحه لك بوضوح."
+          : "أهلاً بك يا بطل! أنا هنا لأشرح لك الدروس وأذاكر معك. اكتب سؤالك أو اسم الدرس، وحدد السنة الدراسية والتيرم ورقم الدرس واسم الكتاب أو أي معلومة عن مكان الدرس لأشرحه لك خطوة بخطوة.",
+    },
+  ]);
+
+  // حالة قسم الكتب (المرحلة + المادة + الصف)
   const [selectedStage, setSelectedStage] = useState<"primary" | "prep" | "secondary">("primary");
   const [selectedSubject, setSelectedSubject] = useState<string>(mode === "christian" ? "christian" : "islamic");
   const [selectedGrade, setSelectedGrade] = useState<string>("1");
 
-  const stageGrades =
-    selectedStage === "primary"
-      ? ["1", "2", "3", "4", "5", "6"]
-      : ["1", "2", "3"];
-
-  const stageLabelAr =
-    selectedStage === "primary"
-      ? "ابتدائي"
-      : selectedStage === "prep"
-      ? "إعدادي"
-      : "ثانوي";
-
-  const stageLabelEn =
-    selectedStage === "primary"
-      ? "Primary"
-      : selectedStage === "prep"
-      ? "Preparatory"
-      : "Secondary";
+  const stageGrades = selectedStage === "primary" ? ["1", "2", "3", "4", "5", "6"] : ["1", "2", "3"];
+  const stageLabelAr = selectedStage === "primary" ? "ابتدائي" : selectedStage === "prep" ? "إعدادي" : "ثانوي";
+  const stageLabelEn = selectedStage === "primary" ? "Primary" : selectedStage === "prep" ? "Preparatory" : "Secondary";
 
   const bookSubjects = [
     { id: "islamic", label: ar ? "الدين الإسلامي" : "Islamic Studies", bookTitle: ar ? "كتاب التربية الدينية الإسلامية - منهج السنة الحالية" : "Islamic Education Book - Current Curriculum", pdfUrl: "https://moe.gov.eg" },
@@ -2774,26 +3200,346 @@ function ReligionAndBooksSection({
   ];
 
   const activeBook = bookSubjects.find((b) => b.id === selectedSubject) || bookSubjects[0];
+  const activeSurah = QURAN_SURAHS.find((s) => s.number === selectedSurahNum) || QURAN_SURAHS[0];
 
-  const titleText =
-    mode === "islamic"
-      ? (ar ? "الدين الإسلامي" : "Islamic Studies")
-      : mode === "christian"
-      ? (ar ? "الدين المسيحي" : "Christian Studies")
-      : (ar ? "الكتب الدراسية" : "Books Library");
+  const filteredHadiths = HADITHS_LIST.filter((h) => {
+    const q = hadithSearch.trim();
+    if (!q) return true;
+    return h.topic.includes(q) || h.text.includes(q) || h.meaning.includes(q) || h.source.includes(q);
+  });
 
-  const subtitleText =
-    mode === "islamic"
-      ? (ar ? "قسم مستقل للدين الإسلامي يشمل الدروس والكتب والاختبارات." : "Dedicated Islamic studies section with lessons, books, and exams.")
-      : mode === "christian"
-      ? (ar ? "قسم مستقل للدين المسيحي يشمل الدروس والكتب والاختبارات." : "Dedicated Christian studies section with lessons, books, and exams.")
-      : (ar ? "اختر المادة ثم الصف الدراسي لعرض الكتاب وتحميله أو طباعته." : "Choose subject and grade to view, download, or print the book.");
+  async function handleSendLessonChat(track: "islamic" | "christian") {
+    const trimmed = chatInput.trim();
+    if (!trimmed || chatSending) return;
+
+    const userMsg: LessonChatMessage = {
+      id: `u-${Date.now()}`,
+      role: "user",
+      text: trimmed,
+    };
+
+    setChatMessages((prev) => [...prev, userMsg]);
+    setChatInput("");
+    setChatSending(true);
+
+    const promptWithContext = [
+      track === "islamic" ? "اشرح لي في مادة الدين الإسلامي:" : "اشرح لي في مادة الدين المسيحي:",
+      gradeYear ? `السنة الدراسية: ${gradeYear}` : "",
+      term ? `التيرم: ${term}` : "",
+      lessonNumber ? `رقم الدرس: ${lessonNumber}` : "",
+      bookName ? `اسم الكتاب: ${bookName}` : "",
+      lessonInfo ? `معلومات عن مكان الدرس: ${lessonInfo}` : "",
+      `المطلوب: ${trimmed}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    let replyText = "";
+    try {
+      const res = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: promptWithContext,
+          subject: track,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const candidate = typeof data?.reply === "string" ? data.reply : typeof data?.text === "string" ? data.text : "";
+        if (candidate.trim()) {
+          replyText = candidate.trim();
+        }
+      }
+    } catch {
+      // نستخدم الشرح الذكي المدمج كبديل موثوق
+    }
+
+    if (!replyText) {
+      replyText = buildSmartLessonExplanation({
+        track,
+        question: trimmed,
+        gradeYear,
+        term,
+        lessonNumber,
+        bookName,
+        lessonInfo,
+      });
+    }
+
+    const assistantMsg: LessonChatMessage = {
+      id: `a-${Date.now() + 1}`,
+      role: "assistant",
+      text: replyText,
+    };
+
+    setChatMessages((prev) => [...prev, assistantMsg]);
+    setChatSending(false);
+  }
+
+  function renderLessonChatBox(track: "islamic" | "christian") {
+    return (
+      <div className="space-y-5 rounded-3xl border border-cyan-400/20 bg-[#081120]/90 p-5 shadow-[0_0_40px_rgba(34,211,238,0.08)] md:p-6">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <input
+            value={gradeYear}
+            onChange={(e) => setGradeYear(e.target.value)}
+            placeholder={ar ? "السنة الدراسية (مثلاً: سنة 5 ابتدائي)" : "School year / grade"}
+            className="rounded-2xl border border-white/10 bg-[#030712] px-4 py-3 text-sm font-bold text-white outline-none focus:border-cyan-400/50"
+          />
+          <input
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
+            placeholder={ar ? "التيرم (الترم الأول / الثاني)" : "Term (1st / 2nd)"}
+            className="rounded-2xl border border-white/10 bg-[#030712] px-4 py-3 text-sm font-bold text-white outline-none focus:border-cyan-400/50"
+          />
+          <input
+            value={lessonNumber}
+            onChange={(e) => setLessonNumber(e.target.value)}
+            placeholder={ar ? "الدرس كام (مثلاً: الدرس 2)" : "Lesson number"}
+            className="rounded-2xl border border-white/10 bg-[#030712] px-4 py-3 text-sm font-bold text-white outline-none focus:border-cyan-400/50"
+          />
+          <input
+            value={bookName}
+            onChange={(e) => setBookName(e.target.value)}
+            placeholder={ar ? "اسم الكتاب" : "Book title"}
+            className="rounded-2xl border border-white/10 bg-[#030712] px-4 py-3 text-sm font-bold text-white outline-none focus:border-cyan-400/50"
+          />
+        </div>
+
+        <input
+          value={lessonInfo}
+          onChange={(e) => setLessonInfo(e.target.value)}
+          placeholder={
+            ar
+              ? "معلومات عن مكان الدرس أو عنوانه (مثلاً: الوحدة الأولى - الدرس الثالث - صـ 24)"
+              : "Info about where the lesson is or its title"
+          }
+          className="w-full rounded-2xl border border-white/10 bg-[#030712] px-4 py-3 text-sm font-bold text-white outline-none focus:border-cyan-400/50"
+        />
+
+        <div className="max-h-[420px] space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-black/35 p-4">
+          {chatMessages.map((msg) => (
+            <div
+              key={msg.id}
+              className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+            >
+              <div
+                className="max-w-[88%] whitespace-pre-line rounded-2xl px-4 py-3 text-sm font-bold leading-7 text-white"
+                style={{
+                  background: msg.role === "user" ? theme.accent : "rgba(255,255,255,0.06)",
+                }}
+              >
+                {msg.text}
+              </div>
+            </div>
+          ))}
+          {chatSending && (
+            <div className="text-xs font-bold text-cyan-300">
+              {ar ? "جاري شرح الدرس..." : "Explaining lesson..."}
+            </div>
+          )}
+        </div>
+
+        <div className="flex gap-3">
+          <input
+            value={chatInput}
+            onChange={(e) => setChatInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                handleSendLessonChat(track);
+              }
+            }}
+            placeholder={
+              ar
+                ? "اكتب: اشرح لي درس كذا، أو اسأل أي سؤال..."
+                : "Ask to explain a lesson or ask any question..."
+            }
+            className="flex-1 rounded-2xl border border-white/10 bg-[#030712] px-5 py-4 text-sm font-bold text-white outline-none focus:border-cyan-400/50"
+          />
+          <button
+            type="button"
+            disabled={chatSending}
+            onClick={() => handleSendLessonChat(track)}
+            className="rounded-2xl px-6 py-4 text-sm font-black text-white shadow-lg transition hover:-translate-y-0.5 disabled:opacity-50"
+            style={{ background: `linear-gradient(135deg,${theme.accent},${theme.second})` }}
+          >
+            {ar ? "اشرح لي" : "Explain"}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (mode === "islamic") {
+    return (
+      <PageShell
+        title={ar ? "الدين الإسلامي" : "Islamic Studies"}
+        subtitle={
+          ar
+            ? "اختر بين الأحاديث النبوية، والقرآن الكريم، أو شات المعلم لشرح الدروس."
+            : "Choose between Hadiths, Holy Quran, or Teacher Chat to explain lessons."
+        }
+        theme={theme}
+        ar={ar}
+        go={go}
+      >
+        <div className="space-y-6">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <button
+              type="button"
+              onClick={() => setIslamicTab("hadiths")}
+              className="rounded-2xl border px-5 py-4 text-center text-base font-black transition"
+              style={
+                islamicTab === "hadiths"
+                  ? { background: `linear-gradient(135deg,${theme.accent},${theme.second})`, color: "#fff", borderColor: "transparent" }
+                  : { background: "rgba(8,17,32,0.85)", color: "#e2e8f0", borderColor: "rgba(255,255,255,0.12)" }
+              }
+            >
+              {ar ? "أحاديث" : "Hadiths"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIslamicTab("quran")}
+              className="rounded-2xl border px-5 py-4 text-center text-base font-black transition"
+              style={
+                islamicTab === "quran"
+                  ? { background: `linear-gradient(135deg,${theme.accent},${theme.second})`, color: "#fff", borderColor: "transparent" }
+                  : { background: "rgba(8,17,32,0.85)", color: "#e2e8f0", borderColor: "rgba(255,255,255,0.12)" }
+              }
+            >
+              {ar ? "القرآن الكريم" : "Holy Quran"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIslamicTab("chat")}
+              className="rounded-2xl border px-5 py-4 text-center text-base font-black transition"
+              style={
+                islamicTab === "chat"
+                  ? { background: `linear-gradient(135deg,${theme.accent},${theme.second})`, color: "#fff", borderColor: "transparent" }
+                  : { background: "rgba(8,17,32,0.85)", color: "#e2e8f0", borderColor: "rgba(255,255,255,0.12)" }
+              }
+            >
+              {ar ? "المعلم / الشات" : "Teacher Chat"}
+            </button>
+          </div>
+
+          {islamicTab === "hadiths" && (
+            <div className="space-y-4 rounded-3xl border border-cyan-400/20 bg-[#081120]/90 p-5 md:p-6">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="text-base font-black text-cyan-300">
+                  {ar ? `مكتبة الأحاديث (${filteredHadiths.length} حديث)` : `Hadiths Library (${filteredHadiths.length})`}
+                </div>
+                <input
+                  value={hadithSearch}
+                  onChange={(e) => setHadithSearch(e.target.value)}
+                  placeholder={ar ? "ابحث في الأحاديث أو الموضوع..." : "Search hadiths..."}
+                  className="w-full rounded-2xl border border-white/10 bg-[#030712] px-4 py-2.5 text-sm font-bold text-white outline-none sm:w-72"
+                />
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                {filteredHadiths.map((h) => (
+                  <div
+                    key={h.id}
+                    className="rounded-2xl border border-white/10 bg-black/35 p-4 transition hover:border-cyan-400/35"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs font-bold text-cyan-300">
+                      <span>{h.topic}</span>
+                      <span className="text-slate-400">{h.source}</span>
+                    </div>
+                    <p className="mt-2.5 text-base font-black leading-8 text-white">
+                      «{h.text}»
+                    </p>
+                    <p className="mt-2 text-xs font-bold leading-6 text-slate-300">
+                      {h.meaning}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {islamicTab === "quran" && (
+            <div className="space-y-5 rounded-3xl border border-cyan-400/20 bg-[#081120]/90 p-5 md:p-6">
+              <div className="flex flex-wrap gap-2">
+                {QURAN_SURAHS.map((s) => (
+                  <button
+                    key={s.number}
+                    type="button"
+                    onClick={() => setSelectedSurahNum(s.number)}
+                    className="rounded-2xl border px-4 py-2.5 text-sm font-black transition"
+                    style={
+                      selectedSurahNum === s.number
+                        ? { background: `linear-gradient(135deg,${theme.accent},${theme.second})`, color: "#fff", borderColor: "transparent" }
+                        : { background: "#030712", color: "#e2e8f0", borderColor: "rgba(255,255,255,0.12)" }
+                    }
+                  >
+                    {s.number}. {s.name}
+                  </button>
+                ))}
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-black/35 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-xl font-black text-cyan-300">
+                    سورة {activeSurah.name}
+                  </h3>
+                  <span className="rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1 text-xs font-bold text-cyan-200">
+                    عدد آياتها: {activeSurah.versesCount}
+                  </span>
+                </div>
+                <p className="mt-3 text-sm font-bold leading-7 text-slate-300">
+                  {activeSurah.summary}
+                </p>
+
+                <div className="mt-4 space-y-2.5 rounded-2xl border border-white/10 bg-[#030712] p-4">
+                  {activeSurah.sampleVerses.map((verse, idx) => (
+                    <p key={idx} className="text-base font-black leading-9 text-white">
+                      {verse}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {islamicTab === "chat" && renderLessonChatBox("islamic")}
+        </div>
+      </PageShell>
+    );
+  }
+
+  if (mode === "christian") {
+    return (
+      <PageShell
+        title={ar ? "الدين المسيحي" : "Christian Studies"}
+        subtitle={
+          ar
+            ? "شات تفاعلي يشرح لك الدروس: اكتب الدرس والسنة والتيرم والكتاب أو أي معلومة عنه."
+            : "Interactive chat to explain lessons: share lesson, grade, term, book, or details."
+        }
+        theme={theme}
+        ar={ar}
+        go={go}
+      >
+        {renderLessonChatBox("christian")}
+      </PageShell>
+    );
+  }
+
+  const titleText = ar ? "الكتب الدراسية" : "Books Library";
+  const subtitleText = ar
+    ? "اختر المرحلة والمادة ثم الصف الدراسي لعرض الكتاب وتحميله أو طباعته."
+    : "Choose stage, subject, and grade to view, download, or print the book.";
 
   return (
     <PageShell title={titleText} subtitle={subtitleText} theme={theme} ar={ar} go={go}>
       <div className="space-y-6">
         <div className="rounded-3xl border border-cyan-400/20 bg-[#081120]/90 p-6 shadow-[0_0_40px_rgba(34,211,238,0.08)]">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
             <label className="block font-bold">
               {ar ? "اختر المرحلة" : "Choose Stage"}
               <select
@@ -2844,7 +3590,7 @@ function ReligionAndBooksSection({
 
           <div className="mt-6 rounded-2xl border border-white/10 bg-black/30 p-5">
             <div className="text-lg font-black text-cyan-300">
-              📘 {activeBook.bookTitle} — {ar ? `الصف ${selectedGrade} ${stageLabelAr}` : `Grade ${selectedGrade} (${stageLabelEn})`}
+              {activeBook.bookTitle} — {ar ? `الصف ${selectedGrade} ${stageLabelAr}` : `Grade ${selectedGrade} (${stageLabelEn})`}
             </div>
             <p className="mt-2 text-sm text-slate-300">
               {ar
@@ -2859,21 +3605,21 @@ function ReligionAndBooksSection({
                 className="rounded-2xl px-5 py-3 font-black text-white shadow-lg transition hover:-translate-y-0.5"
                 style={{ background: `linear-gradient(135deg,${theme.accent},${theme.second})` }}
               >
-                {ar ? "تحميل / فتح الكتاب 📥" : "Open / Download Book 📥"}
+                {ar ? "تحميل / فتح الكتاب" : "Open / Download Book"}
               </a>
               <button
                 type="button"
                 onClick={() => window.print()}
                 className="rounded-2xl border border-white/15 bg-white/5 px-5 py-3 font-black text-white transition hover:bg-white/10"
               >
-                {ar ? "طباعة الكتاب 🖨️" : "Print Book 🖨️"}
+                {ar ? "طباعة الكتاب" : "Print Book"}
               </button>
               <button
                 type="button"
                 onClick={() => go("review")}
                 className="rounded-2xl border border-cyan-400/30 bg-cyan-500/10 px-5 py-3 font-black text-cyan-200 transition hover:bg-cyan-500/20"
               >
-                {ar ? "اختبار على هذه المادة 📝" : "Take Subject Exam 📝"}
+                {ar ? "اختبار على هذه المادة" : "Take Subject Exam"}
               </button>
             </div>
           </div>
@@ -2882,7 +3628,6 @@ function ReligionAndBooksSection({
     </PageShell>
   );
 }
-
 
 function UnifiedAccountSettings({
   user,
