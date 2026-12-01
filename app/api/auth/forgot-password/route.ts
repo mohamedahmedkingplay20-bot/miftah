@@ -1,6 +1,5 @@
+import { readJsonStore, writeJsonStore } from "@/app/api/_storage";
 import { NextResponse } from "next/server";
-import fs from "node:fs/promises";
-import path from "node:path";
 import crypto from "node:crypto";
 
 import { readUsers } from "@/app/api/_lib";
@@ -13,43 +12,17 @@ type ResetToken = {
   used: boolean;
 };
 
-const file = path.join(
-  process.cwd(),
-  "data",
-  "reset-tokens.json"
-);
 
-async function readTokens() {
-  try {
-    const data =
-      await fs.readFile(
-        file,
-        "utf8"
-      );
-
-    return JSON.parse(data);
-  } catch {
-    return [];
-  }
+async function readTokens(): Promise<ResetToken[]> {
+  return readJsonStore<ResetToken[]>(
+    "reset-tokens",
+    [],
+    "reset-tokens.json"
+  );
 }
 
-async function writeTokens(
-  tokens: ResetToken[]
-) {
-  await fs.mkdir(
-    path.dirname(file),
-    { recursive: true }
-  );
-
-  await fs.writeFile(
-    file,
-    JSON.stringify(
-      tokens,
-      null,
-      2
-    ),
-    "utf8"
-  );
+async function writeTokens(tokens: ResetToken[]) {
+  await writeJsonStore("reset-tokens", tokens);
 }
 
 export async function POST(

@@ -1,5 +1,5 @@
+import { readJsonStore, writeJsonStore } from "./_storage";
 ﻿import fs from "node:fs/promises";
-import path from "node:path";
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 
@@ -19,19 +19,13 @@ export type User = {
   createdAt: string;
 };
 
-const file = path.join(process.cwd(), "data", "users.json");
 
 export async function readUsers(): Promise<User[]> {
-  try {
-    return JSON.parse(await fs.readFile(file, "utf8"));
-  } catch {
-    return [];
-  }
+  return readJsonStore<User[]>("users", [], "users.json");
 }
 
 export async function writeUsers(users: User[]) {
-  await fs.mkdir(path.dirname(file), { recursive: true });
-  await fs.writeFile(file, JSON.stringify(users, null, 2), "utf8");
+  await writeJsonStore("users", users);
 }
 
 export function publicUser(u: User) {

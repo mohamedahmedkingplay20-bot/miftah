@@ -1,7 +1,6 @@
+import { readJsonStore, writeJsonStore } from "@/app/api/_storage";
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import fs from "node:fs/promises";
-import path from "node:path";
 import { cookies } from "next/headers";
 import {
   readUsers,
@@ -12,11 +11,6 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SESSION_FILE = path.join(
-  process.cwd(),
-  "data",
-  "study-sessions.json"
-);
 
 const ALLOWED_MINUTES = [5, 10, 15, 20, 25, 30, 45, 60];
 const MAX_SESSION_AGE_MS = 6 * 60 * 60 * 1000;
@@ -78,46 +72,15 @@ function errorCode(error: unknown): string | undefined {
 }
 
 async function readSessions(): Promise<StudySession[]> {
-  try {
-    const text = await fs.readFile(SESSION_FILE, "utf8");
-    const parsed: unknown = JSON.parse(text);
-
-    if (!Array.isArray(parsed)) {
-      throw new Error("Study sessions file is not an array.");
-    }
-
-    return parsed as StudySession[];
-  } catch (error) {
-    if (errorCode(error) === "ENOENT") return [];
-    throw error;
-  }
+  return readJsonStore<StudySession[]>(
+    "study-sessions",
+    [],
+    "study-sessions.json"
+  );
 }
 
 async function writeSessions(sessions: StudySession[]) {
-  await fs.mkdir(path.dirname(SESSION_FILE), {
-    recursive: true,
-  });
-
-  // Prevent a partially-written JSON file.
-  const temporaryFile = `${SESSION_FILE}.${randomUUID()}.tmp`;
-
-  try {
-    await fs.writeFile(
-      temporaryFile,
-      JSON.stringify(sessions, null, 2),
-      "utf8"
-    );
-
-    await fs.rename(temporaryFile, SESSION_FILE);
-  } catch (error) {
-    try {
-      await fs.unlink(temporaryFile);
-    } catch {
-      // Temporary file may not exist.
-    }
-
-    throw error;
-  }
+  await writeJsonStore("study-sessions", sessions);
 }
 
 async function getCurrentUserId() {

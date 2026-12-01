@@ -1,7 +1,6 @@
+import { readJsonStore, writeJsonStore } from "@/app/api/_storage";
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import fs from "node:fs/promises";
-import path from "node:path";
 import { cookies } from "next/headers";
 import {
   readUsers,
@@ -12,11 +11,6 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SESSION_FILE = path.join(
-  process.cwd(),
-  "data",
-  "gaming-sessions.json"
-);
 
 const SESSION_LIFETIME_MS = 3 * 60 * 60 * 1000;
 const QUESTION_COUNT = 10;
@@ -157,45 +151,15 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 async function readSessions(): Promise<ChallengeSession[]> {
-  try {
-    const text = await fs.readFile(SESSION_FILE, "utf8");
-    const parsed: unknown = JSON.parse(text);
-
-    if (!Array.isArray(parsed)) {
-      throw new Error("Gaming sessions file is not an array.");
-    }
-
-    return parsed as ChallengeSession[];
-  } catch (error) {
-    if (errorCode(error) === "ENOENT") return [];
-    throw error;
-  }
+  return readJsonStore<ChallengeSession[]>(
+    "gaming-sessions",
+    [],
+    "gaming-sessions.json"
+  );
 }
 
 async function writeSessions(sessions: ChallengeSession[]) {
-  await fs.mkdir(path.dirname(SESSION_FILE), {
-    recursive: true,
-  });
-
-  const temporaryFile = `${SESSION_FILE}.${randomUUID()}.tmp`;
-
-  try {
-    await fs.writeFile(
-      temporaryFile,
-      JSON.stringify(sessions, null, 2),
-      "utf8"
-    );
-
-    await fs.rename(temporaryFile, SESSION_FILE);
-  } catch (error) {
-    try {
-      await fs.unlink(temporaryFile);
-    } catch {
-      // Temporary file may not exist.
-    }
-
-    throw error;
-  }
+  await writeJsonStore("gaming-sessions", sessions);
 }
 
 async function getCurrentUserId() {
