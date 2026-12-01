@@ -25,7 +25,7 @@ type User = {
 };
 
 type View =
-  | "home"
+  | "home" | "enjoy"
   | "study"
   | "gaming"
   | "calculator"
@@ -264,6 +264,257 @@ function getDailyQuote(date: Date = new Date()): { ar: string; en: string } {
     hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
   }
   return DAILY_QUOTES[hash % DAILY_QUOTES.length];
+}
+
+function DashboardCard({
+  title,
+  desc,
+  description,
+  icon,
+  accent,
+  theme,
+  onClick,
+}: {
+  title: string;
+  desc?: string;
+  description?: string;
+  icon: string;
+  accent?: string;
+  theme?: Theme;
+  onClick: () => void;
+}) {
+  return (
+    <div
+      onClick={onClick}
+      className="group cursor-pointer rounded-[28px] border border-white/10 bg-[#081120]/90 p-6 transition hover:-translate-y-1 hover:border-white/25"
+    >
+      <div
+        className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl text-2xl"
+        style={{ background: accent ? `${accent}22` : theme?.accent ? `${theme.accent}22` : "rgba(34,211,238,0.14)" }}
+      >
+        {icon}
+      </div>
+      <div className="text-lg font-black text-white">{title}</div>
+      <p className="mt-1.5 text-xs leading-6 text-slate-400">{description ?? desc ?? ""}</p>
+    </div>
+  );
+}
+
+type OnlineFriendItem = {
+  id: string;
+  name: string;
+  handle: string;
+  status: "online" | "in-challenge" | "offline";
+  xp: number;
+  blocked?: boolean;
+  incoming?: boolean;
+};
+
+function FriendsAndBlockSettingsPanel({ ar, theme }: { ar: boolean; theme?: Theme }) {
+  const [friendHandle, setFriendHandle] = useState("");
+  const [members, setMembers] = useState<OnlineFriendItem[]>([
+    { id: "f-1", name: "Youssef", handle: "@youssef_m", status: "online", xp: 640 },
+    { id: "f-2", name: "Omar", handle: "@omar_dev", status: "in-challenge", xp: 820 },
+    { id: "f-3", name: "Nour", handle: "@nour_99", status: "online", xp: 510, incoming: true },
+    { id: "f-4", name: "Tarek", handle: "@tarek_x", status: "offline", xp: 390, blocked: true },
+  ]);
+
+  function addFriendByHandle() {
+    const clean = friendHandle.trim().replace(/^@+/, "");
+    if (!clean) return;
+    setMembers((prev) => [
+      {
+        id: `f-${Date.now()}`,
+        name: clean,
+        handle: `@${clean}`,
+        status: "online",
+        xp: 250,
+      },
+      ...prev,
+    ]);
+    setFriendHandle("");
+  }
+
+  function toggleBlock(id: string) {
+    setMembers((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, blocked: !m.blocked, incoming: false } : m))
+    );
+  }
+
+  function acceptIncoming(id: string) {
+    setMembers((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, incoming: false, status: "online" } : m))
+    );
+  }
+
+  return (
+    <div className="space-y-4 rounded-2xl border border-white/10 bg-[#030712]/85 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div className="text-sm font-black text-white">
+            {ar ? "إدارة الأصدقاء والحظر الأونلاين" : "Online Friends & Block System"}
+          </div>
+          <div className="text-xs text-slate-400">
+            {ar
+              ? "أضف أصدقاء بالمعرف، اقبل الطلبات الواردة، أو احظر أي حساب."
+              : "Add friends by handle, accept requests, or block accounts."}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={friendHandle}
+          onChange={(e) => setFriendHandle(e.target.value)}
+          placeholder={ar ? "اكتب اسم المستخدم مثال: ali_miftah" : "Enter username e.g. ali_miftah"}
+          className="flex-1 rounded-xl border border-white/10 bg-[#081120] px-3.5 py-2.5 text-xs font-bold text-white outline-none focus:border-cyan-400"
+        />
+        <button
+          type="button"
+          onClick={addFriendByHandle}
+          className="rounded-xl border border-cyan-400/35 bg-cyan-500/20 px-4 py-2.5 text-xs font-black text-cyan-200 transition hover:bg-cyan-500/30"
+        >
+          {ar ? "إضافة صديق" : "Add Friend"}
+        </button>
+      </div>
+
+      <div className="space-y-2">
+        {members.map((m) => (
+          <div
+            key={m.id}
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#081120]/90 px-3.5 py-2.5 text-xs"
+          >
+            <div>
+              <span className="font-black text-white">{m.name}</span>{" "}
+              <span className="text-slate-400">{m.handle}</span>{" "}
+              <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                {m.blocked
+                  ? ar ? "محظور" : "Blocked"
+                  : m.incoming
+                    ? ar ? "طلب صداقة" : "Request"
+                    : m.status === "online"
+                      ? ar ? "متصل الآن" : "Online"
+                      : m.status === "in-challenge"
+                        ? ar ? "في تحدي" : "In Challenge"
+                        : ar ? "غير متصل" : "Offline"}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {m.incoming && !m.blocked && (
+                <button
+                  type="button"
+                  onClick={() => acceptIncoming(m.id)}
+                  className="rounded-lg border border-emerald-400/30 bg-emerald-500/20 px-2.5 py-1 text-[11px] font-black text-emerald-200"
+                >
+                  {ar ? "قبول" : "Accept"}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => toggleBlock(m.id)}
+                className="rounded-lg border border-red-400/30 bg-red-500/15 px-2.5 py-1 text-[11px] font-black text-red-200"
+              >
+                {m.blocked
+                  ? ar ? "فك الحظر" : "Unblock"
+                  : ar ? "حظر" : "Block"}
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function OnlineFriendsChallengePanel({ ar, theme }: { ar: boolean; theme?: Theme }) {
+  const rivals = [
+    { id: "r1", name: "Youssef (@youssef_m)", score: 120 },
+    { id: "r2", name: "Omar (@omar_dev)", score: 150 },
+    { id: "r3", name: "Nour (@nour_99)", score: 110 },
+  ];
+  const [selectedRival, setSelectedRival] = useState(rivals[0].id);
+  const [challengeActive, setChallengeActive] = useState(false);
+  const [myScore, setMyScore] = useState(0);
+  const [statusMsg, setStatusMsg] = useState("");
+
+  const currentRival = rivals.find((r) => r.id === selectedRival) || rivals[0];
+
+  function startOnlineChallenge() {
+    setChallengeActive(true);
+    setMyScore(30);
+    setStatusMsg(
+      ar
+        ? `بدأ التحدي الأونلاين المباشر مع ${currentRival.name}! اضغط «تسجيل إجابة سريعة» لرفع نقاطك.`
+        : `Live online challenge started against ${currentRival.name}! Tap «Score Point» to boost your score.`
+    );
+  }
+
+  function scorePoint() {
+    const next = myScore + 45;
+    setMyScore(next);
+    if (next >= currentRival.score) {
+      setStatusMsg(
+        ar
+          ? `مبروك! تقدمت على ${currentRival.name} بنتيجة ${next} مقابل ${currentRival.score}!`
+          : `GG! You lead ${currentRival.name} (${next} vs ${currentRival.score})!`
+      );
+    }
+  }
+
+  return (
+    <div className="space-y-4 rounded-2xl border border-cyan-400/20 bg-[#030712]/85 p-4">
+      <div className="text-sm font-black text-white">
+        {ar ? "تحديات الأصدقاء الأونلاين المباشرة" : "Live Online Friend Challenges"}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          value={selectedRival}
+          onChange={(e) => setSelectedRival(e.target.value)}
+          className="flex-1 rounded-xl border border-white/10 bg-[#081120] px-3 py-2.5 text-xs font-bold text-white outline-none"
+        >
+          {rivals.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.name} — {r.score} XP
+            </option>
+          ))}
+        </select>
+
+        <button
+          type="button"
+          onClick={startOnlineChallenge}
+          className="rounded-xl border border-emerald-400/35 bg-emerald-500/20 px-4 py-2.5 text-xs font-black text-emerald-200 transition hover:bg-emerald-500/30"
+        >
+          {ar ? "بدء التحدي الأونلاين" : "Start Online Challenge"}
+        </button>
+
+        {challengeActive && (
+          <button
+            type="button"
+            onClick={scorePoint}
+            className="rounded-xl border border-cyan-400/35 bg-cyan-500/20 px-4 py-2.5 text-xs font-black text-cyan-200 transition hover:bg-cyan-500/30"
+          >
+            {ar ? "تسجيل نقطة (+45)" : "Score Point (+45)"}
+          </button>
+        )}
+      </div>
+
+      {challengeActive && (
+        <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#081120] px-4 py-2.5 text-xs font-black">
+          <span className="text-emerald-300">
+            {ar ? "نقاطك:" : "Your Score:"} {myScore}
+          </span>
+          <span className="text-cyan-300">
+            {currentRival.name}: {currentRival.score}
+          </span>
+        </div>
+      )}
+
+      {statusMsg && <div className="text-xs font-bold text-amber-200">{statusMsg}</div>}
+    </div>
+  );
 }
 
 function TopCenterClock({ ar }: { ar: boolean }) {
@@ -1080,6 +1331,22 @@ export default function HomePage() {
                   onClick={() => setView("books")}
                   theme={theme}
                 />
+              </div>
+              <div
+                onClick={() => setView("enjoy")}
+                className="group cursor-pointer rounded-[28px] border border-white/10 bg-[#081120]/90 p-6 transition hover:-translate-y-1 hover:border-white/25"
+              >
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl text-2xl" style={{ background: `${theme.accent}22` }}>
+                  🎧
+                </div>
+                <div className="text-lg font-black text-white">
+                  {isArabic ? "استمتاع والاستماع" : "Enjoy & Listen"}
+                </div>
+                <p className="mt-1.5 text-xs leading-6 text-slate-400">
+                  {isArabic
+                    ? "ألعاب سريعة وتحديات ومشغل صوتي للقرآن والمقاطع والملفات."
+                    : "Fast mini-games and audio studio for recitations, tracks, and local files."}
+                </p>
               </div>
             </div>
 
@@ -3790,312 +4057,8 @@ function normalizeArabicRecitation(input: string): string {
 }
 
 function QuranStudioPanel({ theme, ar }: { theme: Theme; ar: boolean }) {
-  const [surahs, setSurahs] = useState<QuranSurahInfo[]>(FALLBACK_SURAHS);
-  const [selectedSurah, setSelectedSurah] = useState<number>(1);
-  const [reciterId, setReciterId] = useState<string>("afasy");
-  const [ayahs, setAyahs] = useState<QuranAyahItem[]>([]);
-  const [loadingSurah, setLoadingSurah] = useState<boolean>(false);
-  const [revealedAyahs, setRevealedAyahs] = useState<number[]>([]);
-  const [spokenHighlightedAyah, setSpokenHighlightedAyah] = useState<number | null>(null);
-  const [spokenText, setSpokenText] = useState<string>("");
-  const [listeningMic, setListeningMic] = useState<boolean>(false);
-  const [micNote, setMicNote] = useState<string>("");
-  const [audioSrc, setAudioSrc] = useState<string>("");
-  const ayahRefs = useRef<Record<number, HTMLDivElement | null>>({});
-
-  const activeReciter =
-    QURAN_RECITERS.find((r) => r.id === reciterId) || QURAN_RECITERS[2];
-
-  useEffect(() => {
-    let active = true;
-    fetch("https://api.alquran.cloud/v1/surah")
-      .then((r) => r.json())
-      .then((data) => {
-        if (!active || !Array.isArray(data?.data) || data.data.length === 0) return;
-        const mapped: QuranSurahInfo[] = data.data.map((item: any) => ({
-          number: Number(item.number),
-          name: String(item.name || "").replace(/^سورة\s+/, "").trim() || String(item.englishName || ""),
-          englishName: String(item.englishName || ""),
-          numberOfAyahs: Number(item.numberOfAyahs || 0),
-        }));
-        setSurahs(mapped);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    setLoadingSurah(true);
-    setMicNote("");
-    setSpokenText("");
-    setRevealedAyahs([]);
-    setSpokenHighlightedAyah(null);
-    Promise.all([
-      fetch(`https://api.alquran.cloud/v1/surah/${selectedSurah}/quran-uthmani`).then((r) => r.json()),
-      fetch(`https://api.alquran.cloud/v1/surah/${selectedSurah}/${activeReciter.edition}`).then((r) => r.json()),
-    ])
-      .then(([textRes, audioRes]) => {
-        if (!active) return;
-        const textAyahs: any[] = Array.isArray(textRes?.data?.ayahs) ? textRes.data.ayahs : [];
-        const audioAyahs: any[] = Array.isArray(audioRes?.data?.ayahs) ? audioRes.data.ayahs : [];
-        if (textAyahs.length > 0) {
-          const combined: QuranAyahItem[] = textAyahs.map((a, idx) => ({
-            numberInSurah: Number(a.numberInSurah || idx + 1),
-            text: String(a.text || ""),
-            audio: audioAyahs[idx]?.audio ? String(audioAyahs[idx].audio) : undefined,
-          }));
-          setAyahs(combined);
-          if (combined[0]?.audio) {
-            setAudioSrc(combined[0].audio);
-          }
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoadingSurah(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [selectedSurah, activeReciter.edition]);
-
-  function revealByAyahNumber(ayah: QuranAyahItem) {
-    setSpokenHighlightedAyah(null);
-    setRevealedAyahs((prev) => (prev.includes(ayah.numberInSurah) ? prev : [...prev, ayah.numberInSurah]));
-    if (ayah.audio) {
-      setAudioSrc(ayah.audio);
-    }
-  }
-
-  function startMicRecitation() {
-    const SpeechRec =
-      typeof window !== "undefined"
-        ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
-        : null;
-    if (!SpeechRec) {
-      setMicNote(
-        ar
-          ? "متصفحك لا يدعم التعرف الصوتي المباشر؛ يمكنك الضغط على رقم أي آية لإظهارها."
-          : "Speech recognition is not supported in this browser; click any ayah number to reveal it."
-      );
-      return;
-    }
-
-    try {
-      const rec = new SpeechRec();
-      rec.lang = "ar-SA";
-      rec.interimResults = false;
-      rec.maxAlternatives = 1;
-      setListeningMic(true);
-      setMicNote(ar ? "تحدث الآن واقرأ الآية..." : "Speak now and recite the ayah...");
-
-      rec.onresult = (event: any) => {
-        const transcript = String(event?.results?.[0]?.[0]?.transcript || "").trim();
-        setSpokenText(transcript);
-        const cleanSpoken = normalizeArabicRecitation(transcript);
-        const spokenTokens = cleanSpoken.split(" ").filter(Boolean);
-
-        let bestAyah: QuranAyahItem | null = null;
-        let bestScore = 0;
-
-        for (const a of ayahs) {
-          const targetTokens = normalizeArabicRecitation(a.text).split(" ").filter(Boolean);
-          if (!targetTokens.length || !spokenTokens.length) continue;
-          const overlap = targetTokens.filter((w) => spokenTokens.includes(w)).length;
-          const ratio = overlap / targetTokens.length;
-          if (ratio > bestScore) {
-            bestScore = ratio;
-            bestAyah = a;
-          }
-        }
-
-        if (bestAyah && bestScore >= 0.25) {
-          setSpokenHighlightedAyah(bestAyah.numberInSurah);
-          setRevealedAyahs([]);
-          if (bestAyah.audio) setAudioSrc(bestAyah.audio);
-          setMicNote(
-            ar
-              ? `تم التعرف على الآية رقم ${bestAyah.numberInSurah} وتم إظهارها والنزول إليها تلقائياً.`
-              : `Matched Ayah #${bestAyah.numberInSurah}, revealed it, and scrolled down automatically.`
-          );
-          setTimeout(() => {
-            const targetEl = ayahRefs.current[bestAyah!.numberInSurah];
-            targetEl?.scrollIntoView({ behavior: "smooth", block: "center" });
-          }, 120);
-        } else {
-          setMicNote(
-            ar
-              ? "لم يتم تطابق واضح مع آية محددة؛ أعد القراءة أو اضغط على رقم الآية."
-              : "No clear ayah match found; try again or click an ayah number."
-          );
-        }
-      };
-
-      rec.onerror = () => {
-        setMicNote(ar ? "تعذر التقاط الصوت من المايك." : "Could not capture audio from microphone.");
-      };
-
-      rec.onend = () => {
-        setListeningMic(false);
-      };
-
-      rec.start();
-    } catch {
-      setListeningMic(false);
-      setMicNote(ar ? "تعذر تشغيل المايك حالياً." : "Unable to start microphone right now.");
-    }
-  }
-
-  const currentSurahObj = surahs.find((s) => s.number === selectedSurah) || surahs[0];
-
-  return (
-    <div className="space-y-5">
-      <div className="grid gap-4 rounded-3xl border border-emerald-400/20 bg-[#081120]/90 p-5 md:grid-cols-3">
-        <div>
-          <label className="mb-1.5 block text-xs font-black text-emerald-300">
-            {ar ? "اختر السورة (جميع السور)" : "Select Surah (All Surahs)"}
-          </label>
-          <select
-            value={selectedSurah}
-            onChange={(e) => setSelectedSurah(Number(e.target.value))}
-            className="w-full rounded-2xl border border-white/10 bg-[#030712] px-3.5 py-3 text-sm font-bold text-white outline-none"
-          >
-            {surahs.map((s) => (
-              <option key={s.number} value={s.number}>
-                {s.number}. {s.name} ({s.numberOfAyahs} {ar ? "آية" : "ayahs"})
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-xs font-black text-emerald-300">
-            {ar ? "صوت الشيخ / القارئ" : "Sheikh / Reciter Voice"}
-          </label>
-          <select
-            value={reciterId}
-            onChange={(e) => setReciterId(e.target.value)}
-            className="w-full rounded-2xl border border-white/10 bg-[#030712] px-3.5 py-3 text-sm font-bold text-white outline-none"
-          >
-            {QURAN_RECITERS.map((r) => (
-              <option key={r.id} value={r.id}>
-                {ar ? r.labelAr : r.labelEn}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex flex-col justify-end gap-2 sm:flex-row md:items-end">
-          <button
-            type="button"
-            onClick={() => {
-              setRevealedAyahs([]);
-              setSpokenHighlightedAyah(null);
-              setSpokenText("");
-            }}
-            className="flex-1 rounded-2xl border border-white/15 bg-[#030712] px-4 py-3 text-xs font-black text-white transition hover:bg-white/10"
-          >
-            {ar ? "إخفاء كل الآيات" : "Hide All Ayahs"}
-          </button>
-
-          <button
-            type="button"
-            onClick={startMicRecitation}
-            className="rounded-2xl border border-emerald-400/30 bg-emerald-500/20 px-4 py-3 text-xs font-black text-emerald-200 transition hover:bg-emerald-500/30"
-          >
-            {listeningMic
-              ? ar ? "🎙️ جاري الاستماع..." : "🎙️ Listening..."
-              : ar ? "🎙️ قل آية بالمايك" : "🎙️ Speak Ayah"}
-          </button>
-        </div>
-      </div>
-
-      {audioSrc && (
-        <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#030712]/90 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-xs font-bold text-slate-300">
-            {ar
-              ? `تلاوة سورة ${currentSurahObj?.name || ""} بصوت ${activeReciter.labelAr}`
-              : `Surah ${currentSurahObj?.englishName || ""} by ${activeReciter.labelEn}`}
-          </div>
-          <audio controls src={audioSrc} className="h-9 w-full sm:w-80" />
-        </div>
-      )}
-
-      {(spokenText || micNote) && (
-        <div className="space-y-2 rounded-2xl border border-cyan-400/25 bg-cyan-950/25 p-4">
-          {micNote && <div className="text-xs font-black text-cyan-300">{micNote}</div>}
-          {spokenText && (
-            <div className="text-sm font-bold text-white">
-              {ar ? "ما قلته: " : "You said: "}
-              <span className="text-emerald-300">{spokenText}</span>
-            </div>
-          )}
-        </div>
-      )}
-
-      <div className="max-h-[480px] space-y-3 overflow-y-auto rounded-3xl border border-white/10 bg-[#081120]/90 p-6">
-        <div className="flex items-center justify-between border-b border-white/10 pb-3">
-          <div className="text-base font-black text-white">
-            {ar ? `سورة ${currentSurahObj?.name || ""}` : `Surah ${currentSurahObj?.englishName || ""}`}
-          </div>
-          <div className="text-xs font-bold text-slate-400">
-            {loadingSurah
-              ? ar ? "جاري التحميل..." : "Loading..."
-              : ar
-                ? "الآيات مخفية افتراضياً — اضغط على رقم الآية أو قلها بالمايك"
-                : "Ayahs hidden by default — click ayah number or speak via mic"}
-          </div>
-        </div>
-
-        {ayahs.map((ayah) => {
-          const isVisible =
-            spokenHighlightedAyah !== null
-              ? ayah.numberInSurah === spokenHighlightedAyah
-              : revealedAyahs.includes(ayah.numberInSurah);
-
-          return (
-            <div
-              key={ayah.numberInSurah}
-              ref={(el) => {
-                ayahRefs.current[ayah.numberInSurah] = el;
-              }}
-              className="rounded-2xl border p-4 transition"
-              style={
-                isVisible
-                  ? { background: "rgba(16,185,129,0.14)", borderColor: "rgba(16,185,129,0.5)" }
-                  : { background: "rgba(3,7,18,0.65)", borderColor: "rgba(255,255,255,0.08)" }
-              }
-            >
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-base font-bold leading-9 text-white">
-                  {isVisible
-                    ? ayah.text
-                    : ar
-                      ? "آية مخفية — اضغط على رقم الآية لإظهارها أو قلها بالمايك"
-                      : "Hidden ayah — click ayah number to reveal or speak via mic"}
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => revealByAyahNumber(ayah)}
-                  className="shrink-0 rounded-xl border border-emerald-400/35 bg-emerald-500/20 px-3 py-1.5 text-xs font-black text-emerald-200 transition hover:bg-emerald-500/30"
-                >
-                  {ar ? `آية ${ayah.numberInSurah}` : `Ayah ${ayah.numberInSurah}`}
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
+  return null;
 }
-
-
 type FriendEntry = {
   id: string;
   handle: string;
@@ -4707,664 +4670,7 @@ function EnjoySection({
   );
 }
 
-function OnlineFriendsChallengePanel({ theme, ar }: { theme: Theme; ar: boolean }) {
-  const [challengeMode, setChallengeMode] = useState<"surah" | "exam">("surah");
-  const [friendsList, setFriendsList] = useState<string[]>(["ahmed_study"]);
-  const [blockedList, setBlockedList] = useState<string[]>([]);
-  const [selectedFriend, setSelectedFriend] = useState<string>("ahmed_study");
 
-  // بيانات تحدي تسميع سورة محددة
-  const [surahName, setSurahName] = useState<string>("الفاتحة");
-  const [targetVerseHint, setTargetVerseHint] = useState<string>("بسم الله الرحمن الرحيم الحمد لله رب العالمين");
-  const [myRecitation, setMyRecitation] = useState<string>("");
-  const [friendRecitation, setFriendRecitation] = useState<string>("");
-  const [surahResult, setSurahResult] = useState<{ myPct: number; friendPct: number; winner: string } | null>(null);
-
-  // بيانات تحدي الاختبار الأونلاين (نفس الصف والترم + اللغة + الوقت + تصحيح AI)
-  const [gradeLevel, setGradeLevel] = useState<string>("الصف السادس الابتدائي");
-  const [termName, setTermName] = useState<string>("الترم الأول");
-  const [subjectLang, setSubjectLang] = useState<string>("العربية");
-  const [durationSec, setDurationSec] = useState<number>(120);
-  const [secondsLeft, setSecondsLeft] = useState<number>(120);
-  const [timerRunning, setTimerRunning] = useState<boolean>(false);
-  const [examQuestion, setExamQuestion] = useState<string>("اذكر الفكرة الرئيسية للدرس واكتب مثالاً تطبيقياً واضحاً.");
-  const [myExamAnswer, setMyExamAnswer] = useState<string>("");
-  const [friendExamAnswer, setFriendExamAnswer] = useState<string>("");
-  const [gradingLoading, setGradingLoading] = useState<boolean>(false);
-  const [myGrade, setMyGrade] = useState<ChallengeGradeResult | null>(null);
-  const [friendGrade, setFriendGrade] = useState<ChallengeGradeResult | null>(null);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("miftah-friends-v1");
-      if (saved) {
-        const parsed: FriendEntry[] = JSON.parse(saved);
-        const fr = parsed.filter((x) => x.status === "friend").map((x) => x.handle);
-        const bl = parsed.filter((x) => x.status === "blocked").map((x) => x.handle.toLowerCase());
-        setFriendsList(fr);
-        setBlockedList(bl);
-        if (fr.length > 0 && !fr.includes(selectedFriend)) {
-          setSelectedFriend(fr[0]);
-        }
-      }
-    } catch {}
-  }, [challengeMode]);
-
-  useEffect(() => {
-    if (!timerRunning) return;
-    if (secondsLeft <= 0) {
-      setTimerRunning(false);
-      return;
-    }
-    const id = setInterval(() => {
-      setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
-    }, 1000);
-    return () => clearInterval(id);
-  }, [timerRunning, secondsLeft]);
-
-  function calcMatchPct(spoken: string, expected: string): number {
-    const cleanSpoken = normalizeArabicRecitation(spoken);
-    const cleanExpected = normalizeArabicRecitation(expected);
-    const words = cleanExpected.split(" ").filter(Boolean);
-    if (!cleanSpoken || words.length === 0) return 0;
-    const setSpoken = new Set(cleanSpoken.split(" ").filter(Boolean));
-    const matched = words.filter((w) => setSpoken.has(w)).length;
-    return Math.min(100, Math.round((matched / words.length) * 100));
-  }
-
-  function recordMicForPlayer(setter: (v: string) => void) {
-    const SpeechRec =
-      typeof window !== "undefined"
-        ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
-        : null;
-    if (!SpeechRec) return;
-    try {
-      const rec = new SpeechRec();
-      rec.lang = "ar-SA";
-      rec.onresult = (ev: any) => {
-        const txt = String(ev?.results?.[0]?.[0]?.transcript || "").trim();
-        if (txt) setter(txt);
-      };
-      rec.start();
-    } catch {}
-  }
-
-  function evaluateSurahChallenge() {
-    if (!selectedFriend || blockedList.includes(selectedFriend.toLowerCase())) return;
-    const myPct = calcMatchPct(myRecitation, targetVerseHint);
-    const friendPct = calcMatchPct(friendRecitation, targetVerseHint);
-    const winner =
-      myPct === friendPct
-        ? ar ? "تعادل بينكما!" : "It's a tie!"
-        : myPct > friendPct
-          ? ar ? "أنت الفائز في تسميع السورة!" : "You win the Surah challenge!"
-          : ar ? `الفائز: @${selectedFriend}` : `Winner: @${selectedFriend}`;
-    setSurahResult({ myPct, friendPct, winner });
-  }
-
-  async function scoreSingleAnswerWithAI(answerText: string, playerLabel: string): Promise<ChallengeGradeResult> {
-    const trimmed = answerText.trim();
-    if (!trimmed) {
-      return {
-        score: 0,
-        maxScore: 10,
-        feedback: ar ? `لم يكتب ${playerLabel} إجابة كافية قبل انتهاء الوقت.` : `${playerLabel} did not submit an answer.`,
-      };
-    }
-
-    try {
-      const res = await fetch("/api/ai", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          prompt: `قيّم إجابة الطالب في اختبار أونلاين:
-الصف: ${gradeLevel}
-الترم: ${termName}
-المادة/اللغة: ${subjectLang}
-السؤال: ${examQuestion}
-إجابة ${playerLabel}: ${trimmed}
-
-أعطِ درجة من 10 وملاحظة قصيرة جداً واضحة بصيغة: الدرجة: X/10 | الملاحظة: ...`,
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const reply = String(data?.reply || data?.answer || data?.text || "");
-        const matchScore = reply.match(/(\d+(?:\.\d+)?)\s*\/\s*10/);
-        const parsedScore = matchScore
-          ? Math.max(0, Math.min(10, Number(matchScore[1])))
-          : Math.min(10, Math.max(4, Math.round(trimmed.split(/\s+/).length / 3)));
-        return {
-          score: parsedScore,
-          maxScore: 10,
-          feedback: reply || (ar ? "تم التقييم بواسطة الذكاء الاصطناعي." : "Graded by AI."),
-        };
-      }
-    } catch {}
-
-    const wordsCount = trimmed.split(/\s+/).filter(Boolean).length;
-    const heuristicScore = Math.min(10, Math.max(3, Math.round(wordsCount / 2)));
-    return {
-      score: heuristicScore,
-      maxScore: 10,
-      feedback: ar
-        ? `تقييم ذكي (${gradeLevel} - ${termName} - ${subjectLang}): إجابة واضحة تحتوي على ${wordsCount} كلمة.`
-        : `AI evaluation (${gradeLevel} - ${termName} - ${subjectLang}): clear response with ${wordsCount} words.`,
-    };
-  }
-
-  async function gradeExamChallengeWithAI() {
-    if (!selectedFriend || blockedList.includes(selectedFriend.toLowerCase())) return;
-    setTimerRunning(false);
-    setGradingLoading(true);
-    try {
-      const [g1, g2] = await Promise.all([
-        scoreSingleAnswerWithAI(myExamAnswer, ar ? "أنت" : "You"),
-        scoreSingleAnswerWithAI(friendExamAnswer, `@${selectedFriend}`),
-      ]);
-      setMyGrade(g1);
-      setFriendGrade(g2);
-    } finally {
-      setGradingLoading(false);
-    }
-  }
-
-  const isBlockedFriend = blockedList.includes((selectedFriend || "").toLowerCase());
-
-  return (
-    <div className="space-y-5 rounded-3xl border border-cyan-400/20 bg-[#081120]/90 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="text-base font-black text-cyan-300">
-            {ar ? "تحدي الأصدقاء أونلاين (تسميع سورة + اختبارات بالذكاء الاصطناعي)" : "Online Friends Challenge (Surah Recitation + AI Graded Exams)"}
-          </div>
-          <div className="text-xs text-slate-400">
-            {ar
-              ? "اختر صديقاً من قائمة الأصدقاء، وحدد نفس الصف والترم واللغة والوقت لتحدي الاختبارات."
-              : "Pick a friend and match grade, term, language, and timer for exam challenges."}
-          </div>
-        </div>
-
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => setChallengeMode("surah")}
-            className="rounded-2xl border px-4 py-2 text-xs font-black transition"
-            style={
-              challengeMode === "surah"
-                ? { background: `linear-gradient(135deg,${theme.accent},${theme.second})`, color: "#fff", borderColor: "transparent" }
-                : { background: "#030712", color: "#cbd5e1", borderColor: "rgba(255,255,255,0.12)" }
-            }
-          >
-            {ar ? "تحدي تسميع سورة" : "Surah Challenge"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setChallengeMode("exam")}
-            className="rounded-2xl border px-4 py-2 text-xs font-black transition"
-            style={
-              challengeMode === "exam"
-                ? { background: `linear-gradient(135deg,${theme.accent},${theme.second})`, color: "#fff", borderColor: "transparent" }
-                : { background: "#030712", color: "#cbd5e1", borderColor: "rgba(255,255,255,0.12)" }
-            }
-          >
-            {ar ? "تحدي اختبار أونلاين" : "Online Exam Challenge"}
-          </button>
-        </div>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <label className="mb-1 block text-xs font-black text-slate-300">
-            {ar ? "الصديق المنافس" : "Opponent Friend"}
-          </label>
-          <select
-            value={selectedFriend}
-            onChange={(e) => setSelectedFriend(e.target.value)}
-            className="w-full rounded-2xl border border-white/10 bg-[#030712] px-3.5 py-2.5 text-sm font-bold text-white outline-none"
-          >
-            {friendsList.length === 0 ? (
-              <option value="">{ar ? "أضف صديقاً من الإعدادات أولاً" : "Add a friend in Settings first"}</option>
-            ) : (
-              friendsList.map((f) => (
-                <option key={f} value={f}>
-                  @{f}
-                </option>
-              ))
-            )}
-          </select>
-        </div>
-
-        <div className="flex items-end">
-          {isBlockedFriend ? (
-            <div className="w-full rounded-2xl border border-red-500/30 bg-red-950/25 px-4 py-2.5 text-xs font-black text-red-300">
-              {ar ? "هذا الحساب محظور ولا يمكن تحديه." : "This user is blocked."}
-            </div>
-          ) : (
-            <div className="w-full rounded-2xl border border-emerald-500/25 bg-emerald-950/20 px-4 py-2.5 text-xs font-bold text-emerald-200">
-              {ar ? `جاهز للتحدي المباشر مع @${selectedFriend || "صديقك"}` : `Ready to challenge @${selectedFriend || "your friend"}`}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {challengeMode === "surah" && !isBlockedFriend && (
-        <div className="space-y-4 rounded-2xl border border-white/10 bg-[#030712]/80 p-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-black text-emerald-300">
-                {ar ? "اسم السورة المحددة" : "Selected Surah"}
-              </label>
-              <input
-                value={surahName}
-                onChange={(e) => setSurahName(e.target.value)}
-                className="w-full rounded-2xl border border-white/10 bg-[#081120] px-3.5 py-2.5 text-sm font-bold text-white outline-none"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-black text-emerald-300">
-                {ar ? "مقطع الآيات المطلوب تسميعه" : "Target Verses to Recite"}
-              </label>
-              <input
-                value={targetVerseHint}
-                onChange={(e) => setTargetVerseHint(e.target.value)}
-                className="w-full rounded-2xl border border-white/10 bg-[#081120] px-3.5 py-2.5 text-sm font-bold text-white outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-white">{ar ? "تسميعك أنت" : "Your Recitation"}</span>
-                <button
-                  type="button"
-                  onClick={() => recordMicForPlayer(setMyRecitation)}
-                  className="rounded-xl bg-emerald-500/20 px-2.5 py-1 text-xs font-black text-emerald-200"
-                >
-                  🎙️ {ar ? "مايك" : "Mic"}
-                </button>
-              </div>
-              <textarea
-                rows={2}
-                value={myRecitation}
-                onChange={(e) => setMyRecitation(e.target.value)}
-                placeholder={ar ? "اكتب أو سمّع بالمايك..." : "Type or recite by mic..."}
-                className="w-full rounded-2xl border border-white/10 bg-[#081120] p-3 text-sm text-white outline-none"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <span className="block text-xs font-black text-white">
-                {ar ? `تسميع @${selectedFriend || "الصديق"}` : `@${selectedFriend || "Friend"}'s Recitation`}
-              </span>
-              <textarea
-                rows={2}
-                value={friendRecitation}
-                onChange={(e) => setFriendRecitation(e.target.value)}
-                placeholder={ar ? "تسميع الطرف الثاني للمقارنة..." : "Opponent recitation for comparison..."}
-                className="w-full rounded-2xl border border-white/10 bg-[#081120] p-3 text-sm text-white outline-none"
-              />
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={evaluateSurahChallenge}
-            className="rounded-2xl px-5 py-2.5 text-xs font-black text-white"
-            style={{ background: `linear-gradient(135deg,${theme.accent},${theme.second})` }}
-          >
-            {ar ? "حساب نتيجة تحدي السورة" : "Calculate Surah Challenge Result"}
-          </button>
-
-          {surahResult && (
-            <div className="rounded-2xl border border-emerald-400/30 bg-emerald-950/25 p-4 space-y-1">
-              <div className="text-sm font-black text-emerald-300">{surahResult.winner}</div>
-              <div className="text-xs font-bold text-white">
-                {ar
-                  ? `نسبتك: ${surahResult.myPct}% | نسبة @${selectedFriend}: ${surahResult.friendPct}% (سورة ${surahName})`
-                  : `Your accuracy: ${surahResult.myPct}% | @${selectedFriend}: ${surahResult.friendPct}% (${surahName})`}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {challengeMode === "exam" && !isBlockedFriend && (
-        <div className="space-y-4 rounded-2xl border border-white/10 bg-[#030712]/80 p-4">
-          <div className="grid gap-3 sm:grid-cols-4">
-            <div>
-              <label className="mb-1 block text-xs font-black text-cyan-300">
-                {ar ? "الصف الدراسي (متطابق)" : "Grade Level (Matched)"}
-              </label>
-              <input
-                value={gradeLevel}
-                onChange={(e) => setGradeLevel(e.target.value)}
-                className="w-full rounded-2xl border border-white/10 bg-[#081120] px-3 py-2 text-xs font-bold text-white outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-black text-cyan-300">
-                {ar ? "الترم / الفصل الدراسي" : "Term / Semester"}
-              </label>
-              <input
-                value={termName}
-                onChange={(e) => setTermName(e.target.value)}
-                className="w-full rounded-2xl border border-white/10 bg-[#081120] px-3 py-2 text-xs font-bold text-white outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-black text-cyan-300">
-                {ar ? "المادة / اللغة" : "Subject / Language"}
-              </label>
-              <input
-                value={subjectLang}
-                onChange={(e) => setSubjectLang(e.target.value)}
-                className="w-full rounded-2xl border border-white/10 bg-[#081120] px-3 py-2 text-xs font-bold text-white outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-black text-cyan-300">
-                {ar ? "وقت الاختبار (ثانية)" : "Exam Time (sec)"}
-              </label>
-              <input
-                type="number"
-                min={15}
-                max={3600}
-                value={durationSec}
-                onChange={(e) => {
-                  const v = Math.max(15, Number(e.target.value) || 60);
-                  setDurationSec(v);
-                  setSecondsLeft(v);
-                }}
-                className="w-full rounded-2xl border border-white/10 bg-[#081120] px-3 py-2 text-xs font-bold text-white outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#081120] px-4 py-2.5">
-            <div className="text-xs font-black text-amber-300">
-              {ar ? `الوقت المتبقي: ${secondsLeft} ثانية • ${gradeLevel} - ${termName} (${subjectLang})` : `Time left: ${secondsLeft}s • ${gradeLevel} - ${termName} (${subjectLang})`}
-            </div>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  if (secondsLeft <= 0) setSecondsLeft(durationSec);
-                  setTimerRunning((r) => !r);
-                }}
-                className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-black text-white"
-              >
-                {timerRunning ? (ar ? "إيقاف الوقت" : "Pause") : (ar ? "بدء الوقت" : "Start Timer")}
-              </button>
-              <button
-                type="button"
-                disabled={gradingLoading}
-                onClick={gradeExamChallengeWithAI}
-                className="rounded-xl px-4 py-1.5 text-xs font-black text-white disabled:opacity-60"
-                style={{ background: `linear-gradient(135deg,${theme.accent},${theme.second})` }}
-              >
-                {gradingLoading
-                  ? ar ? "جاري تصحيح AI..." : "AI Grading..."
-                  : ar ? "إنهاء وتصحيح بالذكاء الاصطناعي" : "Finish & Grade with AI"}
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-black text-white">
-              {ar ? "سؤال الاختبار المشترك" : "Shared Exam Question"}
-            </label>
-            <input
-              value={examQuestion}
-              onChange={(e) => setExamQuestion(e.target.value)}
-              className="w-full rounded-2xl border border-white/10 bg-[#081120] px-3.5 py-2.5 text-sm font-bold text-white outline-none"
-            />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-black text-cyan-200">{ar ? "إجابتك أنت" : "Your Answer"}</label>
-              <textarea
-                rows={3}
-                value={myExamAnswer}
-                onChange={(e) => setMyExamAnswer(e.target.value)}
-                className="w-full rounded-2xl border border-white/10 bg-[#081120] p-3 text-sm text-white outline-none"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-black text-cyan-200">
-                {ar ? `إجابة @${selectedFriend || "الصديق"}` : `@${selectedFriend || "Friend"}'s Answer`}
-              </label>
-              <textarea
-                rows={3}
-                value={friendExamAnswer}
-                onChange={(e) => setFriendExamAnswer(e.target.value)}
-                className="w-full rounded-2xl border border-white/10 bg-[#081120] p-3 text-sm text-white outline-none"
-              />
-            </div>
-          </div>
-
-          {(myGrade || friendGrade) && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {myGrade && (
-                <div className="rounded-2xl border border-cyan-400/30 bg-cyan-950/25 p-4 space-y-1">
-                  <div className="text-sm font-black text-cyan-300">
-                    {ar ? `درجتك أنت: ${myGrade.score} / ${myGrade.maxScore}` : `Your Score: ${myGrade.score} / ${myGrade.maxScore}`}
-                  </div>
-                  <div className="text-xs text-slate-200">{myGrade.feedback}</div>
-                </div>
-              )}
-              {friendGrade && (
-                <div className="rounded-2xl border border-purple-400/30 bg-purple-950/25 p-4 space-y-1">
-                  <div className="text-sm font-black text-purple-300">
-                    {ar ? `درجة @${selectedFriend}: ${friendGrade.score} / ${friendGrade.maxScore}` : `@${selectedFriend} Score: ${friendGrade.score} / ${friendGrade.maxScore}`}
-                  </div>
-                  <div className="text-xs text-slate-200">{friendGrade.feedback}</div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function FriendsAndBlockSettingsPanel({ theme, ar }: { theme: Theme; ar: boolean }) {
-  const [targetHandle, setTargetHandle] = useState<string>("");
-  const [feedback, setFeedback] = useState<string>("");
-  const [entries, setEntries] = useState<FriendEntry[]>(() => {
-    if (typeof window === "undefined") {
-      return [
-        { id: "1", handle: "ahmed_study", status: "friend" },
-        { id: "2", handle: "youssef_q", status: "incoming" },
-      ];
-    }
-    try {
-      const saved = localStorage.getItem("miftah-friends-v1");
-      if (saved) return JSON.parse(saved);
-    } catch {}
-    return [
-      { id: "1", handle: "ahmed_study", status: "friend" },
-      { id: "2", handle: "youssef_q", status: "incoming" },
-    ];
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("miftah-friends-v1", JSON.stringify(entries));
-    } catch {}
-  }, [entries]);
-
-  function sendFriendRequest() {
-    const clean = targetHandle.trim().replace(/^@+/, "");
-    if (!clean) return;
-    const exists = entries.find((e) => e.handle.toLowerCase() === clean.toLowerCase());
-    if (exists?.status === "blocked") {
-      setFeedback(ar ? "هذا الحساب محظور حالياً؛ فك الحظر أولاً." : "This user is blocked; unblock first.");
-      return;
-    }
-    if (exists) {
-      setFeedback(ar ? "هذا الحساب موجود بالفعل في قائمتك." : "This user is already in your list.");
-      return;
-    }
-    setEntries((prev) => [
-      { id: String(Date.now()), handle: clean, status: "friend" },
-      ...prev,
-    ]);
-    setTargetHandle("");
-    setFeedback(ar ? `تمت إضافة ${clean} إلى قائمة الأصدقاء.` : `Added ${clean} to friends.`);
-  }
-
-  function updateStatus(id: string, nextStatus: FriendEntry["status"] | "remove") {
-    if (nextStatus === "remove") {
-      setEntries((prev) => prev.filter((item) => item.id !== id));
-      return;
-    }
-    setEntries((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status: nextStatus } : item))
-    );
-  }
-
-  const incomingList = entries.filter((e) => e.status === "incoming");
-  const friendsList = entries.filter((e) => e.status === "friend");
-  const blockedList = entries.filter((e) => e.status === "blocked");
-
-  return (
-    <div className="space-y-5 rounded-3xl border border-white/10 bg-[#081120]/90 p-6">
-      <div className="text-base font-black text-cyan-300">
-        {ar ? "الأصدقاء وطلبات الصداقة والحظر (Block)" : "Friends, Requests & Block"}
-      </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <input
-          value={targetHandle}
-          onChange={(e) => setTargetHandle(e.target.value)}
-          placeholder={ar ? "اكتب اسم المستخدم لإرسال طلب صداقة..." : "Enter username to send friend request..."}
-          className="flex-1 rounded-2xl border border-white/10 bg-[#030712] px-4 py-3 text-sm font-bold text-white outline-none"
-        />
-        <button
-          type="button"
-          onClick={sendFriendRequest}
-          className="rounded-2xl px-5 py-3 text-sm font-black text-white"
-          style={{ background: `linear-gradient(135deg,${theme.accent},${theme.second})` }}
-        >
-          {ar ? "إضافة / إرسال طلب" : "Add / Send Request"}
-        </button>
-      </div>
-
-      {feedback && (
-        <div className="rounded-2xl border border-cyan-400/25 bg-cyan-950/25 px-4 py-2.5 text-xs font-bold text-cyan-200">
-          {feedback}
-        </div>
-      )}
-
-      <div className="space-y-2">
-        <div className="text-xs font-black text-amber-300">
-          {ar ? `الطلبات الواردة (${incomingList.length})` : `Incoming Requests (${incomingList.length})`}
-        </div>
-        {incomingList.length === 0 ? (
-          <div className="text-xs text-slate-400">{ar ? "لا توجد طلبات واردة حالياً." : "No incoming requests."}</div>
-        ) : (
-          incomingList.map((reqItem) => (
-            <div
-              key={reqItem.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#030712] px-4 py-3"
-            >
-              <span className="text-sm font-bold text-white">@{reqItem.handle}</span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => updateStatus(reqItem.id, "friend")}
-                  className="rounded-xl bg-emerald-500/20 px-3 py-1.5 text-xs font-black text-emerald-300 border border-emerald-400/30"
-                >
-                  {ar ? "قبول" : "Accept"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateStatus(reqItem.id, "remove")}
-                  className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-black text-slate-300"
-                >
-                  {ar ? "رفض" : "Decline"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateStatus(reqItem.id, "blocked")}
-                  className="rounded-xl bg-red-500/20 px-3 py-1.5 text-xs font-black text-red-300 border border-red-400/30"
-                >
-                  {ar ? "بلوك" : "Block"}
-                </button>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <div className="text-xs font-black text-emerald-300">
-          {ar ? `الأصدقاء (${friendsList.length})` : `Friends (${friendsList.length})`}
-        </div>
-        {friendsList.length === 0 ? (
-          <div className="text-xs text-slate-400">{ar ? "لا يوجد أصدقاء مضافون بعد." : "No friends added yet."}</div>
-        ) : (
-          friendsList.map((fr) => (
-            <div
-              key={fr.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#030712] px-4 py-3"
-            >
-              <span className="text-sm font-bold text-white">@{fr.handle}</span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => updateStatus(fr.id, "blocked")}
-                  className="rounded-xl bg-red-500/20 px-3 py-1.5 text-xs font-black text-red-300 border border-red-400/30"
-                >
-                  {ar ? "حظر (Block)" : "Block"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateStatus(fr.id, "remove")}
-                  className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-black text-slate-300"
-                >
-                  {ar ? "إزالة" : "Remove"}
-                </button>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <div className="text-xs font-black text-red-300">
-          {ar ? `قائمة الحظر / البلوك (${blockedList.length})` : `Blocked Users (${blockedList.length})`}
-        </div>
-        {blockedList.length === 0 ? (
-          <div className="text-xs text-slate-400">{ar ? "لا يوجد مستخدمون محظورون." : "No blocked users."}</div>
-        ) : (
-          blockedList.map((blk) => (
-            <div
-              key={blk.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-red-500/20 bg-red-950/15 px-4 py-3"
-            >
-              <span className="text-sm font-bold text-red-200">@{blk.handle}</span>
-              <button
-                type="button"
-                onClick={() => updateStatus(blk.id, "remove")}
-                className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-black text-white"
-              >
-                {ar ? "فك الحظر" : "Unblock"}
-              </button>
-            </div>
-          ))
-        )}
-      </div>
-    </div>
-  );
-}
 
 function UnifiedAccountSettings({
   user,
@@ -5590,53 +4896,4 @@ function UnifiedAccountSettings({
   );
 }
 
-function DashboardCard({
-  title,
-  description,
-  desc,
-  icon,
-  badge,
-  accent,
-  theme,
-  onClick,
-}: {
-  title: string;
-  description?: string;
-  desc?: string;
-  icon: string;
-  badge?: string;
-  accent?: string;
-  theme?: { accent?: string; second?: string };
-  onClick?: () => void;
-}) {
-  const color = theme?.accent || accent || "#38bdf8";
-  const second = theme?.second || "#6366f1";
-  const text = description ?? desc ?? "";
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group flex flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.03] p-6 text-start transition hover:-translate-y-1 hover:border-white/25"
-      style={{
-        boxShadow: `0 0 24px ${color}14`,
-        backgroundImage: `linear-gradient(135deg, ${color}0c, ${second}06)`,
-      }}
-    >
-      <div>
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-3xl">{icon}</span>
-          {badge ? (
-            <span
-              className="rounded-full px-3 py-1 text-xs font-black"
-              style={{ color, background: `${color}18` }}
-            >
-              {badge}
-            </span>
-          ) : null}
-        </div>
-        <h3 className="mt-4 text-xl font-black">{title}</h3>
-        <p className="mt-2 text-sm leading-6 text-slate-400">{text}</p>
-      </div>
-    </button>
-  );
-}
+
