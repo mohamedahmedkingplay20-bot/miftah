@@ -1592,6 +1592,21 @@ export default function HomePage() {
   }
 
   if ((view as string) === "ai") {
+    const sendMsg = () => {
+      const trimmed = aiChatInput.trim();
+      if (!trimmed) return;
+      setAiChatMessages((prev) => [
+        ...prev,
+        { role: "user", text: trimmed },
+        {
+          role: "assistant",
+          text: isArabic
+            ? `تم استلام سؤالك: "${trimmed}". اكتب تفاصيل أكثر أو افتح قسم الشرح للحصول على شرح مفصل.`
+            : `Received your question: "${trimmed}". Add more details or open Explanation for a deeper breakdown.`,
+        },
+      ]);
+      setAiChatInput("");
+    };
     return (
       <main dir="rtl" className="min-h-screen bg-[#030712] text-white">
         <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
