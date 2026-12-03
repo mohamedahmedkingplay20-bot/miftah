@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { readUsers, userIdFromToken } from "../_lib";
 
@@ -18,6 +18,37 @@ type ApiResult = {
     type?: string;
   };
 };
+
+
+const AI_DAILY_LIMITS: Record<"starter" | "premium" | "pro", number> = {
+  starter: 10,
+  premium: 50,
+  pro: 150,
+};
+
+const aiUsageMap = new Map<string, { day: string; count: number }>();
+
+function getAiPlan(user: Record<string, unknown> | undefined): "starter" | "premium" | "pro" {
+  if (!user) return "starter";
+  if (user.isOwner) return "pro";
+  const p = String(user.plan || "").toLowerCase();
+  if (p.includes("pro")) return "pro";
+  if (p.includes("premium") || user.isPremium || user.premium) return "premium";
+  return "starter";
+}
+
+function checkAndConsumeAiQuota(actorId: string, plan: "starter" | "premium" | "pro") {
+  const day = new Date().toISOString().slice(0, 10);
+  const limit = AI_DAILY_LIMITS[plan];
+  const current = aiUsageMap.get(actorId);
+  const used = current && current.day === day ? current.count : 0;
+  if (used >= limit) {
+    return { allowed: false, limit, used, remaining: 0 };
+  }
+  const nextUsed = used + 1;
+  aiUsageMap.set(actorId, { day, count: nextUsed });
+  return { allowed: true, limit, used: nextUsed, remaining: Math.max(0, limit - nextUsed) };
+}
 
 function reply(data: unknown, status = 200) {
   return NextResponse.json(data, {
@@ -84,6 +115,30 @@ function isRateLimited(userId: string): boolean {
 }
 
 export async function POST(request: Request) {
+  try {
+    const cookieStore = await cookies();
+    const uid = userIdFromToken(cookieStore.get("miftah_session")?.value);
+    const users = await readUsers().catch(() => []);
+    const foundUser = (users as Array<Record<string, unknown>>).find((u) => u.id === uid);
+    const plan = getAiPlan(foundUser);
+    const actor = uid || "guest";
+    const quota = checkAndConsumeAiQuota(actor, plan);
+    if (!quota.allowed) {
+      return reply(
+        {
+          error: `وصلت للحد اليومي للذكاء الاصطناعي في خطتك (${quota.limit} طلب/يوم). رقّ خطتك لزيادة الحد اليومي.`,
+          plan,
+          dailyLimit: quota.limit,
+          usedToday: quota.used,
+          remainingToday: 0,
+        },
+        429
+      );
+    }
+  } catch {
+    // ignore quota lookup failure and continue
+  }
+
   try {
     // 1) Verify the signed-in user.
     const cookieStore = await cookies();

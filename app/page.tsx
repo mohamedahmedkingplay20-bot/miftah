@@ -268,33 +268,41 @@ function DashboardCard({
   theme?: Theme;
   onClick: () => void;
 }) {
+  const text = description ?? desc ?? "";
+  const tone = accent ?? theme?.accent ?? "#22d3ee";
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
-      className="group cursor-pointer rounded-[28px] border border-white/10 bg-[#081120]/90 p-6 transition hover:-translate-y-1 hover:border-white/25"
+      className="group relative flex w-full flex-col justify-between rounded-[26px] border border-white/10 bg-[#07101f]/95 p-5 text-start transition hover:-translate-y-0.5 hover:border-white/25"
     >
-      <div
-        className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl text-2xl"
-        style={{ background: accent ? `${accent}22` : theme?.accent ? `${theme.accent}22` : "rgba(34,211,238,0.14)" }}
-      >
-        {icon}
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-2xl">{icon}</span>
+        <span
+          className="h-2.5 w-2.5 rounded-full"
+          style={{ backgroundColor: tone }}
+        />
       </div>
-      <div className="text-lg font-black text-white">{title}</div>
-      <p className="mt-1.5 text-xs leading-6 text-slate-400">{description ?? desc ?? ""}</p>
-    </div>
+      <div className="mt-4">
+        <div className="text-base font-black text-white">{title}</div>
+        {text && <p className="mt-1 text-xs leading-6 text-slate-400">{text}</p>}
+      </div>
+    </button>
   );
 }
+
 type OnlineFriendItem = {
   id: string;
   name: string;
   handle: string;
-  status: "online" | "in-challenge" | "offline";
+  status: "online" | "offline" | "in-challenge";
   xp: number;
-  blocked?: boolean;
   incoming?: boolean;
+  blocked?: boolean;
 };
+
 function FriendsAndBlockSettingsPanel({ ar, theme }: { ar: boolean; theme?: Theme }) {
-  const [friendHandle, setFriendHandle] = useState("");
+  const [friendHandle, setFriendHandle] = useState<string>("");
   const [members, setMembers] = useState<OnlineFriendItem[]>([
     { id: "f-1", name: "Youssef", handle: "@youssef_m", status: "online", xp: 640 },
     { id: "f-2", name: "Omar", handle: "@omar_dev", status: "in-challenge", xp: 820 },
@@ -385,7 +393,7 @@ function FriendsAndBlockSettingsPanel({ ar, theme }: { ar: boolean; theme?: Them
                   className="rounded-lg border border-emerald-400/30 bg-emerald-500/20 px-2.5 py-1 text-[11px] font-black text-emerald-200"
                 >
                   {ar ? "قبول" : "Accept"}
-                </button>
+              </button>
               )}
               <button
                 type="button"
@@ -404,15 +412,15 @@ function FriendsAndBlockSettingsPanel({ ar, theme }: { ar: boolean; theme?: Them
   );
 }
 function OnlineFriendsChallengePanel({ ar, theme }: { ar: boolean; theme?: Theme }) {
+  const [selectedRival, setSelectedRival] = useState<string>("r-1");
+  const [myScore, setMyScore] = useState<number>(0);
+  const [challengeActive, setChallengeActive] = useState<boolean>(false);
+  const [statusMsg, setStatusMsg] = useState<string>("");
   const rivals = [
     { id: "r1", name: "Youssef (@youssef_m)", score: 120 },
     { id: "r2", name: "Omar (@omar_dev)", score: 150 },
     { id: "r3", name: "Nour (@nour_99)", score: 110 },
   ];
-  const [selectedRival, setSelectedRival] = useState(rivals[0].id);
-  const [challengeActive, setChallengeActive] = useState(false);
-  const [myScore, setMyScore] = useState(0);
-  const [statusMsg, setStatusMsg] = useState("");
   const currentRival = rivals.find((r) => r.id === selectedRival) || rivals[0];
   function startOnlineChallenge() {
     setChallengeActive(true);
@@ -466,7 +474,7 @@ function OnlineFriendsChallengePanel({ ar, theme }: { ar: boolean; theme?: Theme
           >
             {ar ? "تسجيل نقطة (+45)" : "Score Point (+45)"}
           </button>
-        )}
+          )}
       </div>
       {challengeActive && (
         <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#081120] px-4 py-2.5 text-xs font-black">
@@ -477,7 +485,7 @@ function OnlineFriendsChallengePanel({ ar, theme }: { ar: boolean; theme?: Theme
             {currentRival.name}: {currentRival.score}
           </span>
         </div>
-      )}
+        )}
       {statusMsg && <div className="text-xs font-bold text-amber-200">{statusMsg}</div>}
     </div>
   );
@@ -567,7 +575,7 @@ const UI_COPY: Record<
     christianTitle: "الدين المسيحي",
     christianDesc: "شات تفاعلي لشرح دروس التربية الدينية المسيحية.",
     booksTitle: "الكتب",
-    booksDesc: "اختر المرحلة والمادة والصف لعرض أو طباعة الكتب.",
+    booksDesc: "اختر المرحلة والمادة والصف لعرض أو طباعة الامتحان الخاص بك.",
     enjoyTitle: "استمتاع",
     enjoyDesc: "مساحة الألعاب والأغاني والترفيه.",
     menuAccount: "الحساب",
@@ -598,7 +606,7 @@ const UI_COPY: Record<
     christianTitle: "Christian Studies",
     christianDesc: "Interactive chat to explain Christian lessons.",
     booksTitle: "Books",
-    booksDesc: "Choose stage, subject, and grade to view or print books.",
+    booksDesc: "Choose stage, subject, and grade to view or Print Your Exams.",
     enjoyTitle: "Enjoy",
     enjoyDesc: "Games, songs, and fun space.",
     menuAccount: "Account",
@@ -733,7 +741,355 @@ const UI_COPY: Record<
     chooseLanguageTitle: "Elige el idioma del sitio",
   },
 };
+
+
+
+
+function printDynamicExamSheet(subjectTitle: string = "الاختبار", seed: number = 1) {
+  if (typeof window === "undefined") return;
+  const bank = [
+    { q: "ما الخطوة الأولى الصحيحة عند بدء حل مسألة مركبة؟", a: "قراءة المعطيات وتحديد المطلوب بدقة قبل الحساب" },
+    { q: "أي أسلوب يساعد على تثبيت المعلومة بعد المذاكرة؟", a: "تلخيص الفكرة بأسلوبك وحل تطبيق عملي دون النظر للحل" },
+    { q: "كيف تتعامل مع سؤال صعب أثناء الامتحان؟", a: "تحديد الفكرة المرتبطة به وتجربة خطوات منظمة ثم المراجعة" },
+    { q: "ما أهمية مراجعة الخطوات النهائية قبل تسليم الإجابة؟", a: "اكتشاف أخطاء الإشارة أو الوحدات أو الحساب السريع" },
+    { q: "عند مقارنة فكرتين علميتين، ما الذي يجب إبقاؤه ثابتاً؟", a: "شروط التجربة أو المعيار الأساسي للمقارنة" },
+    { q: "ما أفضل طريقة لتقسيم درس طويل أثناء المراجعة؟", a: "تقسيمه إلى أجزاء قصيرة مع اختبار ذاتي بعد كل جزء" }
+  ];
+  const questions = Array.from({ length: 4 }, (_, idx) => {
+    const item = bank[(seed * 2 + idx) % bank.length];
+    return { num: idx + 1, ...item };
+  });
+  const title = subjectTitle && String(subjectTitle).trim() ? String(subjectTitle).trim() : "امتحان مِفتاح التدريبي";
+  const win = window.open("", "_blank", "width=820,height=900");
+  if (!win) return;
+
+  const cardsHtml = questions
+    .map((x) => '<div class="box"><div><strong>س' + x.num + ':</strong> ' + x.q + '</div><div class="line"></div></div>')
+    .join("");
+
+  const keyHtml = questions
+    .map((x) => '<li><strong>س' + x.num + ':</strong> ' + x.a + '</li>')
+    .join("");
+
+  const fullHtml = [
+    '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8" />',
+    '<title>طباعة الامتحان الخاص بك - ' + title + '</title>',
+    '<style>body{font-family:Tahoma,Arial,sans-serif;margin:32px;color:#0f172a;line-height:1.8}.hdr{border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between}.box{border:1px solid #cbd5e1;border-radius:10px;padding:14px 18px;margin-bottom:12px}.line{border-bottom:1px dashed #94a3b8;height:24px;margin-top:8px}</style>',
+    '</head><body>',
+    '<div class="hdr"><div><h2 style="margin:0;">طباعة الامتحان الخاص بك — ' + title + '</h2><small>منصة مِفتاح • نموذج متغير تلقائياً</small></div><strong>نموذج #' + (100 + seed) + '</strong></div>',
+    cardsHtml,
+    '<div style="margin-top:20px;font-size:13px;color:#334155;"><strong>دليل المراجعة:</strong><ul>' + keyHtml + '</ul></div>',
+    '<script>window.onload=function(){window.print();};</script></body></html>'
+  ].join("");
+
+  win.document.open();
+  win.document.write(fullHtml);
+  win.document.close();
+}
+
+function MiftahStandaloneView({
+  viewName,
+  setView,
+}: {
+  viewName: string;
+  setView: (v: any) => void;
+}) {
+  const [seed, setSeed] = useState<number>(1);
+  const [topic, setTopic] = useState<string>("شرح مبسّط للدرس");
+  const [level, setLevel] = useState<string>("شرح خطوة بخطوة");
+  const [aiInput, setAiInput] = useState<string>("");
+  const [aiMsgs, setAiMsgs] = useState<Array<{ role: "user" | "assistant"; text: string }>>([
+    { role: "assistant", text: "أهلاً بك في مساعد مِفتاح الذكي. اكتب سؤالك وسأجيبك فوراً." },
+  ]);
+
+  const triggerExam = (title?: string) => {
+    const next = seed + 1;
+    setSeed(next);
+    printDynamicExamSheet(title, next);
+  };
+
+  if (viewName === "islamic") {
+    const hadiths = [
+      { title: "الأعمال بالنيات", text: "إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى.", narrator: "متفق عليه" },
+      { title: "فضل تعلم القرآن", text: "خيركم من تعلم القرآن وعلمه.", narrator: "رواه البخاري" },
+      { title: "الكلمة الطيبة", text: "اتقوا النار ولو بشق تمرة، فإن لم تجدوا فبكلمة طيبة.", narrator: "متفق عليه" },
+      { title: "تبسمك في وجه أخيك", text: "تبسمك في وجه أخيك لك صدقة.", narrator: "رواه الترمذي" },
+      { title: "الدين النصيحة", text: "الدين النصيحة.", narrator: "رواه مسلم" },
+      { title: "يسروا ولا تعسروا", text: "يسروا ولا تعسروا، وبشروا ولا تنفروا.", narrator: "متفق عليه" }
+    ];
+    const dayBucket = Math.floor(Date.now() / 86400000);
+    const dailyList = Array.from({ length: 4 }, (_, i) => hadiths[(dayBucket + i) % hadiths.length]);
+
+    return (
+      <main dir="rtl" className="min-h-screen bg-[#030712] text-white">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[30px] border border-emerald-400/25 bg-[#07101f]/95 p-6">
+            <div>
+              <div className="text-xs font-black text-emerald-300">مِفتاح • الدراسات الإسلامية</div>
+              <h1 className="mt-1 text-2xl font-black sm:text-3xl">🕌 الدين الإسلامي</h1>
+              <p className="mt-1 text-xs text-slate-300">أحاديث يومية متجددة تلقائياً وتلاوة قرآنية ميسّرة.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => setView("explanation")} className="rounded-2xl border border-purple-400/40 bg-purple-500/15 px-4 py-2.5 text-xs font-black text-purple-200">📖 شرح</button>
+              <button type="button" onClick={() => setView("enjoy")} className="rounded-2xl border border-cyan-400/40 bg-cyan-500/15 px-4 py-2.5 text-xs font-black text-cyan-200">🎧 الاستماع</button>
+              <button type="button" onClick={() => setView("home")} className="rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-black text-white">← الرئيسية</button>
+            </div>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {dailyList.map((item: any, idx: number) => (
+              <div key={idx} className="rounded-[26px] border border-emerald-400/20 bg-[#07101f]/95 p-5">
+                <div className="flex items-center justify-between text-xs text-emerald-300 font-black">
+                  <span>حديث اليوم #{idx + 1}</span>
+                  <span className="text-slate-400 font-bold">{item.narrator}</span>
+                </div>
+                <h2 className="mt-2 text-base font-black text-white">{item.title}</h2>
+                <p className="mt-2 text-sm font-bold leading-7 text-emerald-100">«{item.text}»</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (viewName === "enjoy" || viewName === "listen") {
+    return (
+      <main dir="rtl" className="min-h-screen bg-[#030712] text-white">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[30px] border border-cyan-400/25 bg-[#07101f]/95 p-6">
+            <div>
+              <div className="text-xs font-black text-cyan-300">مِفتاح • الصوتيات</div>
+              <h1 className="mt-1 text-2xl font-black sm:text-3xl">🎧 قسم الاستماع</h1>
+              <p className="mt-1 text-xs text-slate-400">استمع إلى المقاطع الجاهزة أو شغّل ملفاً صوتياً من جهازك.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => setView("explanation")} className="rounded-2xl border border-purple-400/40 bg-purple-500/15 px-4 py-2.5 text-xs font-black text-purple-200">📖 شرح</button>
+              <button type="button" onClick={() => setView("home")} className="rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-black text-white">← الرئيسية</button>
+            </div>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="rounded-[28px] border border-white/10 bg-[#07101f]/95 p-6">
+              <h2 className="text-base font-black text-cyan-300">🔊 مشغل الاستماع</h2>
+              <audio controls className="mt-4 w-full">
+                <source src="https://server8.mp3quran.net/afs/001.mp3" type="audio/mpeg" />
+              </audio>
+              <button
+                type="button"
+                onClick={() => triggerExam("مراجعة الاستماع")}
+                className="mt-5 rounded-2xl bg-cyan-400 px-4 py-2.5 text-xs font-black text-slate-950"
+              >
+                🖨️ طباعة الامتحان الخاص بك
+              </button>
+            </div>
+            <div className="rounded-[28px] border border-white/10 bg-[#07101f]/95 p-6">
+              <h2 className="text-base font-black text-purple-300">📂 ملف صوتي من جهازك</h2>
+              <input
+                type="file"
+                accept="audio/*"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  const el = document.getElementById("miftah-standalone-audio") as HTMLAudioElement | null;
+                  if (file && el) {
+                    el.src = URL.createObjectURL(file);
+                    el.play().catch(() => {});
+                  }
+                }}
+                className="mt-4 block w-full rounded-2xl border border-white/15 bg-[#030712] p-3 text-xs text-slate-200"
+              />
+              <audio id="miftah-standalone-audio" controls className="mt-4 w-full" />
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (viewName === "explanation") {
+    return (
+      <main dir="rtl" className="min-h-screen bg-[#030712] text-white">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[30px] border border-purple-400/25 bg-[#07101f]/95 p-6">
+            <div>
+              <div className="text-xs font-black text-purple-300">مِفتاح • الشرح</div>
+              <h1 className="mt-1 text-2xl font-black sm:text-3xl">📖 شرح</h1>
+              <p className="mt-1 text-xs text-slate-300">شرح مبسّط للدروس مع إمكانية طباعة امتحان متجدد الأسئلة.</p>
+            </div>
+            <button type="button" onClick={() => setView("home")} className="rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-black text-white">← الرئيسية</button>
+          </div>
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="space-y-4 rounded-[28px] border border-white/10 bg-[#07101f]/95 p-6 lg:col-span-1">
+              <div>
+                <label className="block text-xs font-black text-purple-300">عنوان الدرس</label>
+                <input
+                  type="text"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  className="mt-2 w-full rounded-2xl border border-white/15 bg-[#030712] px-4 py-2.5 text-xs font-bold text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-black text-purple-300">مستوى الشرح</label>
+                <select
+                  value={level}
+                  onChange={(e) => setLevel(e.target.value)}
+                  className="mt-2 w-full rounded-2xl border border-white/15 bg-[#030712] px-4 py-2.5 text-xs font-bold text-white"
+                >
+                  <option value="شرح خطوة بخطوة">شرح خطوة بخطوة</option>
+                  <option value="ملخص سريع">ملخص سريع</option>
+                  <option value="أمثلة تطبيقية">أمثلة تطبيقية</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                onClick={() => triggerExam(topic)}
+                className="w-full rounded-2xl bg-purple-400 px-4 py-3 text-xs font-black text-slate-950"
+              >
+                🖨️ طباعة الامتحان الخاص بك
+              </button>
+            </div>
+            <div className="rounded-[28px] border border-white/10 bg-[#07101f]/95 p-6 lg:col-span-2">
+              <h2 className="text-lg font-black text-white">{topic}</h2>
+              <span className="mt-1 inline-block rounded-full bg-purple-500/15 px-3 py-1 text-xs font-black text-purple-300">{level}</span>
+              <p className="mt-4 text-xs font-bold leading-7 text-slate-200">
+                نبدأ بفهم الفكرة الأساسية لـ «{topic}» ثم تطبيق خطوات واضحة، ويمكنك الضغط على «طباعة الامتحان الخاص بك» للحصول على أسئلة مختلفة في كل مرة.
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const sendAi = () => {
+    const q = aiInput.trim();
+    if (!q) return;
+    setAiMsgs((prev) => [
+      ...prev,
+      { role: "user", text: q },
+      { role: "assistant", text: `بخصوص «${q}»: ابدأ بالخطوة الأساسية الأولى ثم اختبر فهمك بخطوات عملية.` },
+    ]);
+    setAiInput("");
+  };
+
+  return (
+    <main dir="rtl" className="min-h-screen bg-[#030712] text-white">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <div className="mb-6 flex items-center justify-between rounded-[30px] border border-cyan-400/25 bg-[#07101f]/95 p-6">
+          <h1 className="text-2xl font-black">🤖 الذكاء الاصطناعي والشات</h1>
+          <button type="button" onClick={() => setView("home")} className="rounded-2xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-black">← الرئيسية</button>
+        </div>
+        <div className="rounded-[28px] border border-white/10 bg-[#07101f]/95 p-5">
+          <div className="mb-4 max-h-96 space-y-3 overflow-y-auto rounded-2xl bg-[#030712] p-4">
+            {aiMsgs.map((m, i) => (
+              <div key={i} className={`rounded-2xl px-4 py-3 text-xs font-bold ${m.role === "user" ? "bg-cyan-500/20 text-cyan-100" : "bg-white/5 text-slate-200"}`}>
+                {m.text}
+              </div>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={aiInput}
+              onChange={(e) => setAiInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && sendAi()}
+              placeholder="اكتب سؤالك هنا..."
+              className="flex-1 rounded-2xl border border-white/15 bg-[#030712] px-4 py-2.5 text-xs text-white"
+            />
+            <button type="button" onClick={sendAi} className="rounded-2xl bg-cyan-400 px-5 py-2.5 text-xs font-black text-slate-950">إرسال</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function getLevelDiscountPercent(lvl: number): number {
+  const safeLvl = Math.max(1, Math.floor(Number(lvl) || 1));
+  return Math.min(25, Math.floor(safeLvl / 5) * 5);
+}
+
+function applyLevelDiscount(baseCost: number, lvl: number): number {
+  const cost = Math.max(0, Number(baseCost) || 0);
+  if (cost <= 0) return 0;
+  const pct = getLevelDiscountPercent(lvl);
+  return Math.max(1, Math.round(cost * (1 - pct / 100)));
+}
+
+type PlanTier = "yearly" | "monthly" | "weekly" | "free";
+
+function resolveUserPlanTier(user: any): PlanTier {
+  if (!user) return "free";
+  const rawPlan = String(user?.plan || user?.subscriptionPlan || user?.billingCycle || user?.tier || "").toLowerCase();
+  if (rawPlan.includes("year") || rawPlan.includes("annual") || rawPlan.includes("سنو")) return "yearly";
+  if (rawPlan.includes("month") || rawPlan.includes("شهر")) return "monthly";
+  if (rawPlan.includes("week") || rawPlan.includes("أسبوع") || rawPlan.includes("اسبوع")) return "weekly";
+  if (user?.isPremium || user?.premium) return "monthly";
+  return "free";
+}
+
+function getPlanLimits(tier: PlanTier): { aiLimit: number | null; examLimit: number | null; labelAr: string; labelEn: string } {
+  if (tier === "yearly") return { aiLimit: null, examLimit: null, labelAr: "بريميوم سنوي (بدون حد)", labelEn: "Yearly Premium (Unlimited)" };
+  if (tier === "monthly") return { aiLimit: 120, examLimit: 60, labelAr: "بريميوم شهري (حد متوسط)", labelEn: "Monthly Premium (Moderate)" };
+  if (tier === "weekly") return { aiLimit: 15, examLimit: 8, labelAr: "بريميوم أسبوعي (حد قليل جداً)", labelEn: "Weekly Premium (Very Low)" };
+  return { aiLimit: 10, examLimit: 5, labelAr: "الباقة الأساسية", labelEn: "Standard Plan" };
+}
+
+type GenderSelection = "male" | "female";
+
+type BuiltinAvatarOption = {
+  id: string;
+  labelAr: string;
+  labelEn: string;
+  gender: GenderSelection;
+  src: string;
+};
+
+const MALE_NATURAL_AVATAR_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="bgM" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e3a5f"/></linearGradient></defs><rect width="200" height="200" rx="44" fill="url(#bgM)"/><circle cx="100" cy="78" r="34" fill="#e2b49a"/><path d="M66 72c2-22 22-34 38-32 18 2 30 14 30 32-8-10-22-14-36-14-14 0-24 6-32 14z" fill="#27272a"/><circle cx="88" cy="80" r="3.5" fill="#18181b"/><circle cx="112" cy="80" r="3.5" fill="#18181b"/><path d="M92 94c5 4 11 4 16 0" stroke="#7c4a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M46 176c6-32 28-48 54-48s48 16 54 48" fill="#0284c7"/></svg>`)}`
+
+const FEMALE_NATURAL_AVATAR_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="bgF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#4c1d95"/></linearGradient></defs><rect width="200" height="200" rx="44" fill="url(#bgF)"/><path d="M60 88c0-28 18-48 40-48s40 20 40 48v44H60V88z" fill="#312e81"/><circle cx="100" cy="82" r="32" fill="#ecc1a8"/><circle cx="89" cy="82" r="3.5" fill="#18181b"/><circle cx="111" cy="82" r="3.5" fill="#18181b"/><path d="M93 95c4.5 3.5 9.5 3.5 14 0" stroke="#9f4a54" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M48 176c7-30 28-46 52-46s45 16 52 46" fill="#7c3aed"/></svg>`)}`
+
+const SITE_CALM_AVATAR_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="bgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#064e3b"/><stop offset="100%" stop-color="#0f766e"/></linearGradient></defs><rect width="200" height="200" rx="44" fill="url(#bgS)"/><circle cx="100" cy="80" r="32" fill="#e7bc9f"/><circle cx="89" cy="80" r="3.2" fill="#18181b"/><circle cx="111" cy="80" r="3.2" fill="#18181b"/><path d="M92 93c5 4 11 4 16 0" stroke="#78493a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M50 176c6-30 27-46 50-46s44 16 50 46" fill="#10b981"/></svg>`)}`
+
+const MIFTAH_BUILTIN_AVATARS: BuiltinAvatarOption[] = [
+  { id: "male-natural", labelAr: "صورة طبيعية (ذكر)", labelEn: "Natural Male", gender: "male", src: MALE_NATURAL_AVATAR_SVG },
+  { id: "female-natural", labelAr: "صورة طبيعية (أنثى)", labelEn: "Natural Female", gender: "female", src: FEMALE_NATURAL_AVATAR_SVG },
+  { id: "site-calm-male", labelAr: "صورة الموقع الهادئة (ذكر)", labelEn: "Site Calm Male", gender: "male", src: SITE_CALM_AVATAR_SVG },
+  { id: "site-calm-female", labelAr: "صورة الموقع الهادئة (أنثى)", labelEn: "Site Calm Female", gender: "female", src: FEMALE_NATURAL_AVATAR_SVG },
+];
+
+function getDefaultAvatarByGender(gender: GenderSelection): string {
+  return gender === "female" ? FEMALE_NATURAL_AVATAR_SVG : MALE_NATURAL_AVATAR_SVG;
+}
+
+type FrameCategory = "all" | "boys" | "girls" | "premium";
+
+type AccountFrameItem = {
+  id: string;
+  labelAr: string;
+  labelEn: string;
+  category: Exclude<FrameCategory, "all">;
+  premiumOnly?: boolean;
+  borderClass: string;
+  ringStyle: string;
+};
+
+const MIFTAH_ACCOUNT_FRAMES: AccountFrameItem[] = [
+  { id: "boy-cyber", labelAr: "برواز نيون أزرق (ولاد)", labelEn: "Cyber Blue (Boys)", category: "boys", borderClass: "border-2 border-sky-400", ringStyle: "0 0 0 3px rgba(56,189,248,0.28), 0 0 18px rgba(14,165,233,0.45)" },
+  { id: "boy-carbon", labelAr: "برواز كاربون رياضي (ولاد)", labelEn: "Carbon Sport (Boys)", category: "boys", borderClass: "border-2 border-cyan-300", ringStyle: "0 0 0 3px rgba(34,211,238,0.22), inset 0 0 10px rgba(34,211,238,0.25)" },
+  { id: "boy-volt", labelAr: "برواز فولت سريع (ولاد)", labelEn: "Volt Rush (Boys)", category: "boys", borderClass: "border-2 border-indigo-400", ringStyle: "0 0 0 3px rgba(129,140,248,0.28)" },
+  { id: "girl-sakura", labelAr: "برواز وردي ناعم (بنات)", labelEn: "Soft Rose (Girls)", category: "girls", borderClass: "border-2 border-pink-400", ringStyle: "0 0 0 3px rgba(244,114,182,0.28), 0 0 16px rgba(236,72,153,0.35)" },
+  { id: "girl-lavender", labelAr: "برواز لافندر هادئ (بنات)", labelEn: "Calm Lavender (Girls)", category: "girls", borderClass: "border-2 border-purple-400", ringStyle: "0 0 0 3px rgba(192,132,252,0.28)" },
+  { id: "girl-pearl", labelAr: "برواز لؤلؤي أنيق (بنات)", labelEn: "Pearl Bloom (Girls)", category: "girls", borderClass: "border-2 border-fuchsia-300", ringStyle: "0 0 0 3px rgba(240,171,252,0.25)" },
+  { id: "prem-royal-gold", labelAr: "برواز ذهبي ملكي (بريميوم)", labelEn: "Royal Gold (Premium)", category: "premium", premiumOnly: true, borderClass: "border-2 border-amber-400", ringStyle: "0 0 0 3px rgba(251,191,36,0.35), 0 0 22px rgba(245,158,11,0.5)" },
+  { id: "prem-emerald-crown", labelAr: "برواز زمردي فاخر (بريميوم)", labelEn: "Emerald Crown (Premium)", category: "premium", premiumOnly: true, borderClass: "border-2 border-emerald-400", ringStyle: "0 0 0 3px rgba(52,211,153,0.35), 0 0 22px rgba(16,185,129,0.5)" },
+  { id: "prem-nebula-pro", labelAr: "برواز نيبولا ألترا (بريميوم)", labelEn: "Nebula Ultra (Premium)", category: "premium", premiumOnly: true, borderClass: "border-2 border-violet-400", ringStyle: "0 0 0 3px rgba(167,139,250,0.35), 0 0 24px rgba(139,92,246,0.55)" },
+];
+
 export default function HomePage() {
+  const [explanationTopic, setExplanationTopic] = useState<string>("الكسور العشرية والعمليات الحسابية");
+  const [explanationLevel, setExplanationLevel] = useState<string>("شرح مبسّط خطوة بخطوة");
+  const [examSeed, setExamSeed] = useState<number>(1);
+
   const [aiChatInput, setAiChatInput] = useState<string>("");
   const [aiChatMessages, setAiChatMessages] = useState<Array<{ role: "user" | "assistant"; text: string }>>([
     {
@@ -753,10 +1109,46 @@ export default function HomePage() {
   const t = UI_COPY[activeLang] || UI_COPY.ar;
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState<View>("home");
+  const [view, setView] = useState<View | "home" | "islamic" | "enjoy" | "listen" | "explanation" | "ai">("home");
   const [settingsTab, setSettingsTab] =
     useState<SettingsTab>("account");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [selectedGender, setSelectedGender] = useState<GenderSelection>("male");
+  const [avatarSourceUrl, setAvatarSourceUrl] = useState<string>(MALE_NATURAL_AVATAR_SVG);
+  const [savedAccountAvatar, setSavedAccountAvatar] = useState<string>(MALE_NATURAL_AVATAR_SVG);
+  const [imgZoom, setImgZoom] = useState<number>(1);
+  const [imgRotate, setImgRotate] = useState<number>(0);
+  const [imgBrightness, setImgBrightness] = useState<number>(100);
+  const [imgOffsetX, setImgOffsetX] = useState<number>(0);
+  const [imgOffsetY, setImgOffsetY] = useState<number>(0);
+  const [avatarSavedNote, setAvatarSavedNote] = useState<string>("");
+  const [framePickerOpen, setFramePickerOpen] = useState<boolean>(false);
+  const [frameFilter, setFrameFilter] = useState<FrameCategory>("all");
+  const [selectedFrameId, setSelectedFrameId] = useState<string>("boy-cyber");
+  const [savedFrameId, setSavedFrameId] = useState<string>("boy-cyber");
+  const [frameNotice, setFrameNotice] = useState<string>("");
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deleteStep, setDeleteStep] = useState<1 | 2>(1);
+  const [deleteChoice, setDeleteChoice] = useState<"yes" | "no" | null>(null);
+  const [confirmUsername, setConfirmUsername] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [confirmOwnerSignature, setConfirmOwnerSignature] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [deleteDoneMessage, setDeleteDoneMessage] = useState("");
+  const [friendsDrawerOpen, setFriendsDrawerOpen] = useState(false);
+  const [friendRequests, setFriendRequests] = useState<OnlineFriendItem[]>([
+    { id: "req-1", name: "سارة", handle: "@sara_miftah", status: "online", xp: 720, incoming: true },
+    { id: "req-2", name: "كريم", handle: "@karim_dev", status: "in-challenge", xp: 540, incoming: true },
+  ]);
+  const [friendsList, setFriendsList] = useState<OnlineFriendItem[]>([
+    { id: "fr-1", name: "يوسف", handle: "@youssef_m", status: "online", xp: 640 },
+    { id: "fr-2", name: "عمر", handle: "@omar_dev", status: "in-challenge", xp: 820 },
+    { id: "fr-3", name: "نور", handle: "@nour_99", status: "offline", xp: 510 },
+  ]);
+  const [planOverride, setPlanOverride] = useState<PlanTier | null>(null);
+  const [aiUsedCount, setAiUsedCount] = useState<number>(0);
+  const [examUsedCount, setExamUsedCount] = useState<number>(0);
+  const [quotaNotice, setQuotaNotice] = useState<string>("");
   const [themeId, setThemeId] = useState("blue");
   const [studyDurationMinutes, setStudyDurationMinutes] = useState(15);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
@@ -806,6 +1198,122 @@ export default function HomePage() {
   const isOwner = hasLifetimeOwnerAccess(user);
   const hasPremium = hasPremiumEntitlement(user);
   const level = Math.floor(xp / 100) + 1;
+  const levelDiscountPercent = getLevelDiscountPercent(level);
+  const activePlanTier: PlanTier = planOverride ?? resolveUserPlanTier(user);
+  const planLimits = getPlanLimits(activePlanTier);
+  const aiRemaining = planLimits.aiLimit === null ? null : Math.max(0, planLimits.aiLimit - aiUsedCount);
+  const examRemaining = planLimits.examLimit === null ? null : Math.max(0, planLimits.examLimit - examUsedCount);
+  const aiNearLimit = planLimits.aiLimit !== null && aiRemaining !== null && aiRemaining > 0 && aiRemaining <= Math.max(2, Math.ceil(planLimits.aiLimit * 0.2));
+  const examNearLimit = planLimits.examLimit !== null && examRemaining !== null && examRemaining > 0 && examRemaining <= Math.max(2, Math.ceil(planLimits.examLimit * 0.25));
+  const aiLocked = planLimits.aiLimit !== null && aiRemaining !== null && aiRemaining <= 0;
+  const examLocked = planLimits.examLimit !== null && examRemaining !== null && examRemaining <= 0;
+  function handleAcceptFriendRequest(reqId: string) {
+    setFriendRequests((prev) => {
+      const target = prev.find((r) => r.id === reqId);
+      if (target) {
+        setFriendsList((fPrev) => [{ ...target, incoming: false, status: target.status === "offline" ? "online" : target.status }, ...fPrev]);
+      }
+      return prev.filter((r) => r.id !== reqId);
+    });
+  }
+  function handleRejectFriendRequest(reqId: string) {
+    setFriendRequests((prev) => prev.filter((r) => r.id !== reqId));
+  }
+  function resetPlanQuotas() {
+    setAiUsedCount(0);
+    setExamUsedCount(0);
+    setQuotaNotice(isArabic ? "تم إعادة ضبط وفك حدود الاستخدام بنجاح." : "Usage quotas have been reset and unlocked.");
+  }
+  function handleGenderSelect(g: GenderSelection) {
+    setSelectedGender(g);
+    const nextImg = getDefaultAvatarByGender(g);
+    setAvatarSourceUrl(nextImg);
+    setSavedAccountAvatar(nextImg);
+    setImgZoom(1);
+    setImgRotate(0);
+    setImgBrightness(100);
+    setImgOffsetX(0);
+    setImgOffsetY(0);
+    setAvatarSavedNote(isArabic ? (g === "male" ? "تم اختيار جنس (ذكر) وتعيين صورة طبيعية ثابتة لذكر." : "تم اختيار جنس (أنثى) وتعيين صورة طبيعية ثابتة لأنثى.") : "Gender and natural fixed avatar updated.");
+  }
+  function handleUploadAvatarFile(e: any) {
+    const file = e?.target?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setAvatarSourceUrl(reader.result);
+        setImgZoom(1);
+        setImgRotate(0);
+        setImgBrightness(100);
+        setImgOffsetX(0);
+        setImgOffsetY(0);
+        setAvatarSavedNote("");
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+  function handleSaveEditedAvatarToAccount() {
+    setSavedAccountAvatar(avatarSourceUrl);
+    setAvatarSavedNote(isArabic ? "تم حفظ الصورة والتعديلات والشارات داخل الحساب بنجاح." : "Edited avatar and badges saved to your account.");
+  }
+  const activeAccountFrame = MIFTAH_ACCOUNT_FRAMES.find((f) => f.id === savedFrameId) || MIFTAH_ACCOUNT_FRAMES[0];
+  const previewAccountFrame = MIFTAH_ACCOUNT_FRAMES.find((f) => f.id === selectedFrameId) || activeAccountFrame;
+  const canUsePremiumFrames = Boolean(hasPremium || isOwner || activePlanTier === "yearly" || activePlanTier === "monthly" || activePlanTier === "weekly");
+  function handleSelectFrame(frame: AccountFrameItem) {
+    if (frame.premiumOnly && !canUsePremiumFrames) {
+      setFrameNotice(isArabic ? "هذا البرواز مخصص لحسابات البريميوم." : "This frame is exclusive to Premium accounts.");
+      return;
+    }
+    setSelectedFrameId(frame.id);
+    setFrameNotice("");
+  }
+  function handleSaveFrameToAccount() {
+    if (previewAccountFrame.premiumOnly && !canUsePremiumFrames) {
+      setFrameNotice(isArabic ? "هذا البرواز مخصص لحسابات البريميوم." : "This frame is exclusive to Premium accounts.");
+      return;
+    }
+    setSavedFrameId(previewAccountFrame.id);
+    setFrameNotice(isArabic ? `تم تطبيق وحفظ البرواز: ${previewAccountFrame.labelAr}` : `Saved frame: ${previewAccountFrame.labelEn}`);
+  }
+  function openDeleteAccountFlow() {
+    setMenuOpen(false);
+    setDeleteModalOpen(true);
+    setDeleteStep(1);
+    setDeleteChoice(null);
+    setConfirmUsername("");
+    setConfirmPassword("");
+    setConfirmOwnerSignature("");
+    setDeleteError("");
+  }
+  function handleDeleteStepOneNext() {
+    if (!deleteChoice) return;
+    setDeleteError("");
+    if (deleteChoice === "no") {
+      setDeleteModalOpen(false);
+      setDeleteChoice(null);
+      setView("home");
+      return;
+    }
+    setDeleteStep(2);
+  }
+  async function handleFinalDeleteAccount(e: any) {
+    e?.preventDefault?.();
+    const sig = confirmOwnerSignature.trim();
+    if (!confirmUsername.trim() || !confirmPassword.trim() || !sig) {
+      setDeleteError(isArabic ? "يرجى إدخال اسم المستخدم والباسوورد وتوقيع صاحب الموقع." : "Please enter username, password, and site owner signature.");
+      return;
+    }
+    const validSignatures = ["miftah", "مِفتاح", "مفتاح", "king_play20", "king_play"];
+    if (!validSignatures.some((v) => sig.toLowerCase().includes(v))) {
+      setDeleteError(isArabic ? "توقيع صاحب الموقع غير مطابق للتوقيع المعتمد في نهاية الرسالة." : "Owner signature does not match the signature at the end of the email.");
+      return;
+    }
+    setDeleteError("");
+    setDeleteDoneMessage(isArabic ? "تم تأكيد بيانات الحذف وتوقيع صاحب الموقع بنجاح." : "Account deletion confirmed with owner signature.");
+    setDeleteModalOpen(false);
+    await logout();
+  }
   const currentXp = xp % 100;
   const xpPercent = currentXp;
   const rank =
@@ -887,14 +1395,6 @@ export default function HomePage() {
     );
   }
   if (view === "islamic") {
-    const [islamicMessages, setIslamicMessages] = useState<Array<{ role: "user" | "assistant"; text: string }>>([
-      {
-        role: "assistant",
-        text: isArabic
-          ? "أهلاً بك في شات المعلم الإسلامي. اسأل عن أي حديث أو معنى أو درس."
-          : "Welcome to Islamic Teacher Chat. Ask about any hadith, meaning, or lesson.",
-      },
-    ]);
     
     const allHadiths = typeof HADITHS_LIST !== "undefined" && Array.isArray(HADITHS_LIST) ? HADITHS_LIST : [];
     const daySeed = Math.floor(Date.now() / 86400000);
@@ -1007,12 +1507,12 @@ export default function HomePage() {
                 ))}
               </div>
             </div>
-          )}
+            )}
           {islamicTab === "quran" && (
             <div className="rounded-[30px] border border-white/10 bg-[#07101f]/95 p-6">
               <QuranStudioPanel theme={theme} ar={isArabic} />
             </div>
-          )}
+            )}
           {islamicTab === "chat" && (
             <div className="space-y-4 rounded-[30px] border border-white/10 bg-[#07101f]/95 p-6">
               <div className="text-base font-black text-emerald-300">
@@ -1063,7 +1563,7 @@ export default function HomePage() {
                 </button>
               </div>
             </div>
-          )}
+            )}
         </div>
       </main>
     );
@@ -1129,8 +1629,7 @@ export default function HomePage() {
                     isArabic
                       ? "اشرح لي درس جديد بطريقة مبسطة مع أمثلة عملية"
                       : "Explain a new topic simply with practical examples"
-                  )
-                }
+                  )}
                 className="w-full rounded-2xl border border-cyan-400/20 bg-cyan-500/10 p-3 text-right text-xs font-black text-cyan-100 transition hover:bg-cyan-500/20"
               >
                 {isArabic ? "📘 شرح درس مبسّط" : "📘 Simple Lesson Explainer"}
@@ -1142,8 +1641,7 @@ export default function HomePage() {
                     isArabic
                       ? "اقترح أفكار إبداعية ومبتكرة لمشروع أو محتوى"
                       : "Suggest creative ideas for a project or content"
-                  )
-                }
+                  )}
                 className="w-full rounded-2xl border border-purple-400/20 bg-purple-500/10 p-3 text-right text-xs font-black text-purple-100 transition hover:bg-purple-500/20"
               >
                 {isArabic ? "💡 أفكار إبداعية" : "💡 Creative Ideas"}
@@ -1155,8 +1653,7 @@ export default function HomePage() {
                     isArabic
                       ? "ساعدني في مراجعة كود وحل الأخطاء خطوة بخطوة"
                       : "Help me review code and fix bugs step by step"
-                  )
-                }
+                  )}
                 className="w-full rounded-2xl border border-emerald-400/20 bg-emerald-500/10 p-3 text-right text-xs font-black text-emerald-100 transition hover:bg-emerald-500/20"
               >
                 {isArabic ? "🛠️ مراجعة وحل أخطاء الكود" : "🛠️ Code & Bug Helper"}
@@ -1230,6 +1727,162 @@ export default function HomePage() {
                   {isArabic ? "إرسال" : "Send"}
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+
+
+  if ((view as string) === "enjoy" || (view as string) === "listen") {
+    return (
+      <main dir="rtl" className="min-h-screen bg-[#030712] text-white">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[30px] border border-cyan-400/25 bg-[#07101f]/95 p-6">
+            <div>
+              <div className="text-xs font-black text-cyan-300">مِفتاح • الصوتيات</div>
+              <h1 className="mt-1 text-2xl font-black sm:text-3xl">🎧 قسم الاستماع</h1>
+              <p className="mt-1 text-xs text-slate-400">استمع إلى المقاطع الجاهزة أو شغّل ملفاً صوتياً من جهازك.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => setView("explanation")} className="rounded-2xl border border-purple-400/40 bg-purple-500/15 px-4 py-2.5 text-xs font-black text-purple-200">📖 شرح</button>
+              <button type="button" onClick={() => setView("home")} className="rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-black text-white">← الرئيسية</button>
+            </div>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="rounded-[28px] border border-white/10 bg-[#07101f]/95 p-6">
+              <h2 className="text-base font-black text-cyan-300">🔊 مشغل الاستماع</h2>
+              <p className="mt-1 text-xs text-slate-400">تلاوة سورة الفاتحة</p>
+              <audio controls className="mt-4 w-full">
+                <source src="https://server8.mp3quran.net/afs/001.mp3" type="audio/mpeg" />
+              </audio>
+              <button
+                type="button"
+                onClick={() => printDynamicExamSheet("مراجعة الاستماع")}
+                className="mt-5 rounded-2xl bg-cyan-400 px-4 py-2.5 text-xs font-black text-slate-950"
+              >
+                🖨️ طباعة الامتحان الخاص بك
+              </button>
+            </div>
+
+            <div className="rounded-[28px] border border-white/10 bg-[#07101f]/95 p-6">
+              <h2 className="text-base font-black text-purple-300">📂 ملف صوتي من جهازك</h2>
+              <input
+                type="file"
+                accept="audio/*"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  const el = document.getElementById("miftah-audio-player") as HTMLAudioElement | null;
+                  if (file && el) {
+                    el.src = URL.createObjectURL(file);
+                    el.play().catch(() => {});
+                  }
+                }}
+                className="mt-4 block w-full rounded-2xl border border-white/15 bg-[#030712] p-3 text-xs text-slate-200"
+              />
+              <audio id="miftah-audio-player" controls className="mt-4 w-full" />
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if ((view as string) === "explanation") {
+    return (
+      <main dir="rtl" className="min-h-screen bg-[#030712] text-white">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[30px] border border-purple-400/25 bg-[#07101f]/95 p-6">
+            <div>
+              <div className="text-xs font-black text-purple-300">مِفتاح • الشرح</div>
+              <h1 className="mt-1 text-2xl font-black sm:text-3xl">📖 شرح</h1>
+              <p className="mt-1 text-xs text-slate-300">شرح مبسّط للدروس مع إمكانية طباعة امتحان متجدد الأسئلة.</p>
+            </div>
+            <button type="button" onClick={() => setView("home")} className="rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-black text-white">← الرئيسية</button>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="space-y-4 rounded-[28px] border border-white/10 bg-[#07101f]/95 p-6 lg:col-span-1">
+              <div>
+                <label className="block text-xs font-black text-purple-300">عنوان الدرس</label>
+                <input
+                  type="text"
+                  value={explanationTopic}
+                  onChange={(e) => setExplanationTopic(e.target.value)}
+                  className="mt-2 w-full rounded-2xl border border-white/15 bg-[#030712] px-4 py-2.5 text-xs font-bold text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-black text-purple-300">أسلوب الشرح</label>
+                <select
+                  value={explanationLevel}
+                  onChange={(e) => setExplanationLevel(e.target.value)}
+                  className="mt-2 w-full rounded-2xl border border-white/15 bg-[#030712] px-4 py-2.5 text-xs font-bold text-white"
+                >
+                  <option value="شرح مبسّط خطوة بخطوة">شرح مبسّط خطوة بخطوة</option>
+                  <option value="ملخص سريع للمراجعة">ملخص سريع للمراجعة</option>
+                  <option value="تطبيق عملي وأمثلة">تطبيق عملي وأمثلة</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                onClick={() => printDynamicExamSheet(explanationTopic)}
+                className="w-full rounded-2xl bg-purple-400 px-4 py-3 text-xs font-black text-slate-950"
+              >
+                🖨️ طباعة الامتحان الخاص بك
+              </button>
+            </div>
+
+            <div className="rounded-[28px] border border-white/10 bg-[#07101f]/95 p-6 lg:col-span-2">
+              <h2 className="text-lg font-black text-white">{explanationTopic}</h2>
+              <span className="mt-1 inline-block rounded-full bg-purple-500/15 px-3 py-1 text-xs font-black text-purple-300">{explanationLevel}</span>
+              <p className="mt-4 text-xs font-bold leading-7 text-slate-200">
+                نبدأ بتوضيح الفكرة الأساسية لـ «{explanationTopic}» ثم تقسيمها لخطوات سهلة، وبعدها يمكنك الضغط على «طباعة الامتحان الخاص بك» لاختبار نفسك بأسئلة مختلفة في كل مرة.
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if ((view as string) === "ai") {
+    const sendMsg = (preset?: string) => {
+      const txt = (typeof preset === "string" ? preset : aiChatInput).trim();
+      if (!txt) return;
+      const ans = `بخصوص «${txt}»: نبدأ بالخطوة الأساسية الواضحة، ثم نطبق مثالاً عملياً سريعاً.`;
+      setAiChatMessages((prev) => [...prev, { role: "user", text: txt }, { role: "assistant", text: ans }]);
+      if (typeof preset !== "string") setAiChatInput("");
+    };
+
+    return (
+      <main dir="rtl" className="min-h-screen bg-[#030712] text-white">
+        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+          <div className="mb-6 flex items-center justify-between rounded-[30px] border border-cyan-400/25 bg-[#07101f]/95 p-6">
+            <h1 className="text-2xl font-black">🤖 الذكاء الاصطناعي والشات</h1>
+            <button type="button" onClick={() => setView("home")} className="rounded-2xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-black">← الرئيسية</button>
+          </div>
+          <div className="rounded-[28px] border border-white/10 bg-[#07101f]/95 p-5">
+            <div className="mb-4 max-h-96 space-y-3 overflow-y-auto rounded-2xl bg-[#030712] p-4">
+              {aiChatMessages.map((m, i) => (
+                <div key={i} className={`rounded-2xl px-4 py-3 text-xs font-bold ${m.role === "user" ? "bg-cyan-500/20 text-cyan-100" : "bg-white/5 text-slate-200"}`}>
+                  {m.text}
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={aiChatInput}
+                onChange={(e) => setAiChatInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && sendMsg()}
+                placeholder="اكتب سؤالك هنا..."
+                className="flex-1 rounded-2xl border border-white/15 bg-[#030712] px-4 py-2.5 text-xs text-white"
+              />
+              <button type="button" onClick={() => sendMsg()} className="rounded-2xl bg-cyan-400 px-5 py-2.5 text-xs font-black text-slate-950">إرسال</button>
             </div>
           </div>
         </div>
@@ -1337,7 +1990,23 @@ export default function HomePage() {
                     </div>
                     <span className="shrink-0 rounded-xl bg-emerald-500/20 px-2.5 py-1 text-[11px] font-black text-emerald-300">
                       Lv.{level} • {xp} XP
+                      {levelDiscountPercent > 0 && (
+                        <span className="mr-2 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-black text-emerald-300">خصم {levelDiscountPercent}%</span>
+                      )}
                     </span>
+                  </div>
+                  <div data-miftah-discount-card="1" className="mt-3 rounded-2xl border border-emerald-400/20 bg-emerald-500/5 p-3 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-black text-emerald-300">خصم اللفلات: {levelDiscountPercent}%</span>
+                      <span className="text-[11px] text-slate-400">{level >= 25 ? "وصلت للحد الأقصى (25%)" : `الخصم القادم عند لفل ${(Math.floor(level / 5) + 1) * 5}`}</span>
+                    </div>
+                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-300">
+                      <span>مثال تكلفة 100:</span>
+                      <span>
+                        {levelDiscountPercent > 0 && <span className="ml-1.5 line-through text-slate-500">100</span>}
+                        <strong className="font-black text-emerald-300">{applyLevelDiscount(100, level)}</strong>
+                      </span>
+                    </div>
                   </div>
                   <div className="space-y-1.5">
                     <button
@@ -1368,22 +2037,22 @@ export default function HomePage() {
                       type="button"
                       onClick={() => {
                         setMenuOpen(false);
-                        setMenuOpen(false);
-                      }}
-                      className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-[#030712]/80 px-3.5 py-2.5 text-xs font-black text-white transition hover:border-cyan-400"
-                    >
-                      <span>{isArabic ? "🌐 اللغة (English)" : "🌐 Language (العربية)"}</span>
-                      <span>↻</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false);
                         setView("enjoy");
                       }}
                       className="flex w-full items-center justify-between rounded-xl border border-cyan-400/25 bg-cyan-500/10 px-3.5 py-2.5 text-xs font-black text-cyan-200 transition hover:bg-cyan-500/20"
                     >
                       <span>{isArabic ? "🎧 قسم استماع والألعاب" : "🎧 Listen & Enjoy"}</span>
+                      <span>›</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setFriendsDrawerOpen((prev) => !prev);
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-black text-emerald-200 transition hover:bg-emerald-500/20"
+                    >
+                      <span>{isArabic ? `👥 الأصدقاء والطلبات (${friendRequests.length})` : `👥 Friends & Requests (${friendRequests.length})`}</span>
                       <span>›</span>
                     </button>
                   </div>
@@ -1398,7 +2067,7 @@ export default function HomePage() {
                     {t.menuLogout}
                   </button>
                 </div>
-              )}
+                )}
         </div>
       </header>
       <div className="relative z-10 mx-auto max-w-7xl px-5 pb-20 lg:px-10">
@@ -1556,7 +2225,7 @@ export default function HomePage() {
               </p>
             </div>
           </div>
-        )}
+          )}
         {view === "study" && (
           <StudyView
             theme={theme}
@@ -1565,7 +2234,7 @@ export default function HomePage() {
             reloadUser={loadUser}
             durationMinutes={studyDurationMinutes}
           />
-        )}
+          )}
         {view === "gaming" && (
           <GamingView
             theme={theme}
@@ -1573,30 +2242,30 @@ export default function HomePage() {
             go={setView}
             reloadUser={loadUser}
           />
-        )}
+          )}
         {view === "calculator" && (
           <CalculatorView
             theme={theme}
             ar={isArabic}
             go={setView}
           />
-        )}
+          )}
         {(view as string) === "ai" && (
           <AIView
             theme={theme}
             ar={isArabic}
             go={setView}
           />
-        )}
+          )}
                 {(view as string) === "islamic" && (
           <ReligionAndBooksSection mode="islamic" theme={theme} ar={isArabic} go={setView} />
-        )}
+          )}
         {view === "christian" && (
           <ReligionAndBooksSection mode="christian" theme={theme} ar={isArabic} go={setView} />
-        )}
+          )}
         {view === "books" && (
           <ReligionAndBooksSection mode="books" theme={theme} ar={isArabic} go={setView} />
-        )}
+          )}
         {view === "review" && (
           <ReviewView
             theme={theme}
@@ -1604,7 +2273,7 @@ export default function HomePage() {
             go={setView}
             reloadUser={loadUser}
           />
-        )}
+          )}
         {view === "plan" && (
           <PlanView
             theme={theme}
@@ -1612,7 +2281,7 @@ export default function HomePage() {
             go={setView}
             notifications={notificationsEnabled}
           />
-        )}
+          )}
         {view === "premium" && (
           <PremiumView
             theme={theme}
@@ -1623,7 +2292,7 @@ export default function HomePage() {
             hasPremium={hasPremium}
             level={level}
           />
-        )}
+          )}
         {view === "settings" && (
           <SettingsView
             theme={theme}
@@ -1657,8 +2326,267 @@ export default function HomePage() {
             logout={logout}
             go={setView}
           />
-        )}
+          )}
       </div>
+        {deleteModalOpen && (
+          <div data-miftah-delete-account-modal="1" className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-lg rounded-[28px] border border-rose-500/30 bg-[#07101f] p-6 text-white shadow-2xl">
+              <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <h3 className="text-base font-black text-rose-300">
+                  {isArabic ? "🗑️ تأكيد حذف الحساب" : "🗑️ Confirm Account Deletion"}
+                </h3>
+                <span className="rounded-full bg-white/5 px-2.5 py-0.5 text-[11px] font-bold text-slate-300">
+                  {isArabic ? `خطوة ${deleteStep} من 2` : `Step ${deleteStep} of 2`}
+                </span>
+              </div>
+
+              {deleteStep === 1 ? (
+                <div className="mt-4 space-y-4">
+                  <p className="text-sm font-bold leading-7 text-slate-200">
+                    {isArabic
+                      ? "هل أنت متأكد من أنك تريد حذف الحساب؟ إذا كان نعم رد بنعم وإذا كان لا رد بـ لا."
+                      : "Are you sure you want to delete your account? If yes answer Yes, if no answer No."}
+                  </p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setDeleteChoice("yes")}
+                      className={`rounded-2xl border px-4 py-3 text-xs font-black transition ${deleteChoice === "yes" ? "border-rose-400 bg-rose-500/25 text-white" : "border-white/10 bg-white/5 text-slate-300 hover:border-white/25"}`}
+                    >
+                      {isArabic ? "نعم" : "Yes"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteChoice("no")}
+                      className={`rounded-2xl border px-4 py-3 text-xs font-black transition ${deleteChoice === "no" ? "border-emerald-400 bg-emerald-500/25 text-white" : "border-white/10 bg-white/5 text-slate-300 hover:border-white/25"}`}
+                    >
+                      {isArabic ? "لا" : "No"}
+                    </button>
+                  </div>
+                  <div className="mt-5 flex items-center justify-between gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => { setDeleteModalOpen(false); setView("home"); }}
+                      className="rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-black text-slate-200 hover:bg-white/10"
+                    >
+                      {isArabic ? "← السابق / الرئيسية" : "← Back / Home"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!deleteChoice}
+                      onClick={handleDeleteStepOneNext}
+                      className={`rounded-2xl px-5 py-2.5 text-xs font-black transition ${deleteChoice ? "bg-rose-500 text-white hover:bg-rose-400" : "cursor-not-allowed bg-white/10 text-slate-500"}`}
+                    >
+                      {isArabic ? "التالي ←" : "Next →"}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleFinalDeleteAccount} className="mt-4 space-y-3">
+                  <p className="text-xs leading-6 text-slate-300">
+                    {isArabic
+                      ? "أعد كتابة اسم المستخدم الخاص بك، والباسوورد، وتوقيع صاحب الموقع الذي يظهر في نهاية الجيميل." 
+                      : "Re-enter your username, password, and the site owner signature shown at the end of the email."}
+                  </p>
+                  <input
+                    type="text"
+                    value={confirmUsername}
+                    onChange={(e) => setConfirmUsername(e.target.value)}
+                    placeholder={isArabic ? "اسم المستخدم" : "Username"}
+                    className="w-full rounded-2xl border border-white/15 bg-[#030712] px-3.5 py-2.5 text-xs text-white outline-none focus:border-rose-400"
+                  />
+                  <input
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder={isArabic ? "الباسوورد" : "Password"}
+                    className="w-full rounded-2xl border border-white/15 bg-[#030712] px-3.5 py-2.5 text-xs text-white outline-none focus:border-rose-400"
+                  />
+                  <input
+                    type="text"
+                    value={confirmOwnerSignature}
+                    onChange={(e) => setConfirmOwnerSignature(e.target.value)}
+                    placeholder={isArabic ? "توقيع صاحب الموقع (في نهاية الجيميل)" : "Site owner signature (end of email)"}
+                    className="w-full rounded-2xl border border-white/15 bg-[#030712] px-3.5 py-2.5 text-xs text-white outline-none focus:border-rose-400"
+                  />
+                  {deleteError && <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-200">{deleteError}</div>}
+                  <div className="mt-4 flex items-center justify-between gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => { setDeleteStep(1); setDeleteError(""); }}
+                      className="rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-black text-slate-200 hover:bg-white/10"
+                    >
+                      {isArabic ? "← السابق" : "← Back"}
+                    </button>
+                    <button
+                      type="submit"
+                      className="rounded-2xl bg-rose-600 px-5 py-2.5 text-xs font-black text-white hover:bg-rose-500"
+                    >
+                      {isArabic ? "تأكيد حذف الحساب" : "Confirm Delete"}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+        )}
+        {deleteDoneMessage && (
+          <div className="mx-auto mb-6 max-w-6xl px-4 sm:px-6">
+            <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-xs font-black text-emerald-200">{deleteDoneMessage}</div>
+          </div>
+        )}
+        <section data-miftah-account-avatar-studio="1" className="mx-auto mt-8 max-w-6xl px-4 pb-14 sm:px-6">
+          <div className="rounded-[28px] border border-indigo-400/20 bg-[#07101f]/95 p-6 text-white">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+              <div className="flex items-center gap-4">
+                <div className={`h-16 w-16 overflow-hidden rounded-2xl ${activeAccountFrame.borderClass} bg-[#030712]`} style={{ boxShadow: activeAccountFrame.ringStyle }}>
+                  <img
+                    src={savedAccountAvatar}
+                    alt={isArabic ? "صورة الحساب" : "Account Avatar"}
+                    className="h-full w-full object-cover"
+                    style={{
+                      transform: `translate(${imgOffsetX}px, ${imgOffsetY}px) scale(${imgZoom}) rotate(${imgRotate}deg)`,
+                      filter: `brightness(${imgBrightness}%)`,
+                    }}
+                  />
+                </div>
+                <div>
+                  <h2 className="text-base font-black text-white">
+                    {isArabic ? "🪪 الحساب، الجنس عند الإنشاء، تعديل الصور والشارات" : "🪪 Account, Gender, Image Editor & Badges"}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-400">
+                    {isArabic
+                      ? "صورة طبيعية ثابتة لأي شخص، مع اختيار الجنس (ذكر / أنثى) عند إنشاء الحساب، واختيار صور ثابتة من الموقع أو رفع صورة وتعديلها."
+                      : "Natural fixed avatar for any user, gender selection on signup (Male/Female), fixed site gallery, file upload & image editor."}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-[11px] font-black text-amber-200">🏅 {rank}</span>
+                <span className="rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1 text-[11px] font-black text-cyan-200">⚡ Lv.{level}</span>
+                {levelDiscountPercent > 0 && (
+                  <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-black text-emerald-200">🏷️ خصم {levelDiscountPercent}%</span>
+                )}
+                <span className="rounded-full border border-purple-400/30 bg-purple-500/10 px-3 py-1 text-[11px] font-black text-purple-200">
+                  {selectedGender === "male" ? (isArabic ? "♂ ذكر" : "♂ Male") : (isArabic ? "♀ أنثى" : "♀ Female")}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setFramePickerOpen((v) => !v)}
+                  className="rounded-full border border-amber-400/40 bg-amber-500/15 px-3.5 py-1 text-[11px] font-black text-amber-200 transition hover:bg-amber-500/25"
+                >
+                  {isArabic ? "🖼️ البراويز" : "🖼️ Frames"}
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-5 grid gap-6 lg:grid-cols-2">
+              <div className="space-y-4">
+                <div>
+                  <div className="text-xs font-black text-cyan-300">
+                    {isArabic ? "1) اختيار الجنس عند إنشاء الحساب (صورة ثابتة تلقائية)" : "1) Gender on Account Creation (Fixed Avatar)"}
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => handleGenderSelect("male")}
+                      className={`rounded-2xl border px-4 py-2.5 text-xs font-black transition ${selectedGender === "male" ? "border-sky-400 bg-sky-500/20 text-white" : "border-white/10 bg-white/5 text-slate-300"}`}
+                    >
+                      {isArabic ? "♂ ذكر (صورة ثابتة لذكر)" : "♂ Male (Fixed Male Avatar)"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleGenderSelect("female")}
+                      className={`rounded-2xl border px-4 py-2.5 text-xs font-black transition ${selectedGender === "female" ? "border-fuchsia-400 bg-fuchsia-500/20 text-white" : "border-white/10 bg-white/5 text-slate-300"}`}
+                    >
+                      {isArabic ? "♀ أنثى (صورة ثابتة لأنثى)" : "♀ Female (Fixed Female Avatar)"}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs font-black text-emerald-300">
+                    {isArabic ? "2) صور ثابتة من الموقع أو رفع صورة من جهازك" : "2) Fixed Site Avatars or Upload From Device"}
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                    {MIFTAH_BUILTIN_AVATARS.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => { setAvatarSourceUrl(item.src); setAvatarSavedNote(""); }}
+                        className={`flex flex-col items-center rounded-2xl border p-2 text-center transition ${avatarSourceUrl === item.src ? "border-emerald-400 bg-emerald-500/15" : "border-white/10 bg-white/[0.03] hover:border-white/25"}`}
+                      >
+                        <img src={item.src} alt={isArabic ? item.labelAr : item.labelEn} className="h-12 w-12 rounded-xl object-cover" />
+                        <span className="mt-1.5 text-[10px] font-bold text-slate-200">{isArabic ? item.labelAr : item.labelEn}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <label className="mt-3 flex cursor-pointer items-center justify-center rounded-2xl border border-dashed border-cyan-400/40 bg-cyan-500/10 px-4 py-2.5 text-xs font-black text-cyan-200 hover:bg-cyan-500/15">
+                    <span>{isArabic ? "📁 اختيار صورة من ملفات الجهاز" : "📁 Choose Image From Device Files"}</span>
+                    <input type="file" accept="image/*" onChange={handleUploadAvatarFile} className="hidden" />
+                  </label>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs font-black text-purple-300">
+                    {isArabic ? "3) تعديل الصورة ومعاينة مباشرة قبل الاعتماد" : "3) Image Editor & Live Preview"}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { setImgZoom(1); setImgRotate(0); setImgBrightness(100); setImgOffsetX(0); setImgOffsetY(0); }}
+                    className="rounded-xl border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-bold text-slate-300"
+                  >
+                    {isArabic ? "إعادة ضبط التعديل" : "Reset Edit"}
+                  </button>
+                </div>
+                <div className="mt-3 flex items-center gap-4">
+                  <div className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[#030712]">
+                    <img
+                      src={avatarSourceUrl}
+                      alt="Preview"
+                      className="h-full w-full object-cover"
+                      style={{
+                        transform: `translate(${imgOffsetX}px, ${imgOffsetY}px) scale(${imgZoom}) rotate(${imgRotate}deg)`,
+                        filter: `brightness(${imgBrightness}%)`,
+                      }}
+                    />
+                  </div>
+                  <div className="flex-1 space-y-2.5 text-[11px] text-slate-300">
+                    <div>
+                      <div className="flex justify-between"><span>{isArabic ? "التكبير (Zoom)" : "Zoom"}</span><span>{imgZoom.toFixed(1)}x</span></div>
+                      <input type="range" min="1" max="2" step="0.1" value={imgZoom} onChange={(e) => setImgZoom(Number(e.target.value))} className="mt-1 w-full" />
+                    </div>
+                    <div>
+                      <div className="flex justify-between"><span>{isArabic ? "السطوع (Brightness)" : "Brightness"}</span><span>{imgBrightness}%</span></div>
+                      <input type="range" min="60" max="140" step="5" value={imgBrightness} onChange={(e) => setImgBrightness(Number(e.target.value))} className="mt-1 w-full" />
+                    </div>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <button type="button" onClick={() => setImgRotate((r) => (r + 90) % 360)} className="rounded-xl border border-white/15 bg-white/5 px-2.5 py-1 font-bold">↻ 90°</button>
+                      <button type="button" onClick={() => setImgOffsetX((x) => x - 6)} className="rounded-xl border border-white/15 bg-white/5 px-2.5 py-1 font-bold">←</button>
+                      <button type="button" onClick={() => setImgOffsetX((x) => x + 6)} className="rounded-xl border border-white/15 bg-white/5 px-2.5 py-1 font-bold">→</button>
+                      <button type="button" onClick={() => setImgOffsetY((y) => y - 6)} className="rounded-xl border border-white/15 bg-white/5 px-2.5 py-1 font-bold">↑</button>
+                      <button type="button" onClick={() => setImgOffsetY((y) => y + 6)} className="rounded-xl border border-white/15 bg-white/5 px-2.5 py-1 font-bold">↓</button>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSaveEditedAvatarToAccount}
+                  className="mt-4 w-full rounded-2xl bg-cyan-400 px-4 py-2.5 text-xs font-black text-slate-950 transition hover:bg-cyan-300"
+                >
+                  {isArabic ? "حفظ الصورة والتعديلات في الحساب" : "Save Avatar & Edits to Account"}
+                </button>
+                {avatarSavedNote && (
+                  <div className="mt-2.5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-200">
+                    {avatarSavedNote}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
     </main>
   );
 }
@@ -1678,7 +2606,7 @@ function StudyView({
   reloadUser: () => Promise<User | null>;
   durationMinutes: number;
 }) {
-  const [studyMode, setStudyMode] = useState<"choose" | "time">("choose");
+  const [studyMode, setStudyMode] = useState<string>("choose");
   const SESSION_SECONDS = durationMinutes * 60;
   const [seconds, setSeconds] =
     useState(SESSION_SECONDS);
@@ -1889,7 +2817,7 @@ function StudyView({
               >
                 {starting ? "⏳ جاري بدء الجلسة..." : "▶️ ابدأ الجلسة"}
               </button>
-            )}
+              )}
             <button
               onClick={resetSession}
               className="rounded-2xl border border-white/10 px-7 py-4 font-bold"
@@ -1968,7 +2896,7 @@ function GamingView({
   go: (view: View) => void;
   reloadUser: () => Promise<User | null>;
 }) {
-  const [stage, setStage] = useState<"intro" | "playing" | "result">("intro");
+  const [stage, setStage] = useState<string>("lobby");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [questions, setQuestions] = useState<GamingQuestion[]>([]);
   const [answers, setAnswers] = useState<number[]>([]);
@@ -2046,7 +2974,7 @@ function GamingView({
             {loading ? (ar ? "جاري تجهيز التحدي..." : "Preparing...") : (ar ? "ابدأ التحدي 🚀" : "Start challenge 🚀")}
           </button>
         </div>
-      )}
+        )}
       {stage === "playing" && (
         <div className="space-y-5">
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 font-bold">
@@ -2069,7 +2997,7 @@ function GamingView({
             {loading ? (ar ? "جاري التصحيح..." : "Grading...") : (ar ? "إنهاء التحدي" : "Finish challenge")}
           </button>
         </div>
-      )}
+        )}
       {stage === "result" && result && (
         <div className="mx-auto max-w-xl rounded-[32px] border border-white/10 bg-white/[0.03] p-8 text-center">
           <div className="text-7xl">🏆</div>
@@ -2081,7 +3009,7 @@ function GamingView({
             {ar ? "تحدي جديد" : "New challenge"}
           </button>
         </div>
-      )}
+        )}
     </PageShell>
   );
 }
@@ -2097,8 +3025,7 @@ function CalculatorView({
   ar: boolean;
   go: (view: View) => void;
 }) {
-  const [display, setDisplay] =
-    useState("0");
+  const [display, setDisplay] = useState<string>("0");
   function press(value: string) {
     if (value === "C") {
       setDisplay("0");
@@ -2205,8 +3132,7 @@ function AIView({
   ar: boolean;
   go: (view: View) => void;
 }) {
-  const [message, setMessage] =
-    useState("");
+  const [message, setMessage] = useState<string>("");
   const [messages, setMessages] =
     useState<
       {
@@ -2337,7 +3263,7 @@ function AIView({
                   : "Ask me anything."}
               </p>
             </div>
-          )}
+            )}
           {messages.map(
             (item, index) => (
               <div
@@ -2366,7 +3292,7 @@ function AIView({
             <div className="text-sm text-slate-500">
               مِفتاح بيفكر...
             </div>
-          )}
+            )}
         </div>
         <div className="border-t border-white/10 p-4">
           <div className="flex gap-3">
@@ -2374,8 +3300,7 @@ function AIView({
               value={message}
               onChange={(e) =>
                 setMessage(
-                  e.target.value
-                )
+                  e.target.value)
               }
               onKeyDown={(e) => {
                 if (
@@ -2437,7 +3362,7 @@ function ReviewView({
   go: (view: View) => void;
   reloadUser: () => Promise<User | null>;
 }) {
-  const [stage, setStage] = useState<"subjects" | "difficulty" | "exam" | "result">("subjects");
+  const [stage, setStage] = useState<string>("setup");
   const [subject, setSubject] = useState<ExamSubject | null>(null);
   const [educationStage, setEducationStage] = useState<EducationStage>("primary");
   const [educationGrade, setEducationGrade] = useState("1");
@@ -2601,7 +3526,7 @@ function ReviewView({
             ))}
           </div>
         </>
-      )}
+        )}
       {stage === "difficulty" && selectedSubject && (
         <div className="mx-auto max-w-3xl rounded-[32px] border border-white/10 bg-[#091221] p-7 sm:p-9">
           <button onClick={() => setStage("subjects")} className="rounded-xl border border-white/10 px-4 py-2 text-sm font-bold text-slate-300">{ar ? "← رجوع للمواد" : "← Back to subjects"}</button>
@@ -2622,7 +3547,7 @@ function ReviewView({
           </div>
           <p className="mt-5 text-xs leading-6 text-slate-500">{ar ? "الأسئلة والاختيارات بتتغيّر عشوائيًا. ما تخرجش من الامتحان قبل ما تسلّم إجاباتك." : "Questions and answer options are randomized. Submit your answers before leaving the exam."}</p>
         </div>
-      )}
+        )}
       {stage === "exam" && activeQuestion && difficulty && (
         <div className="mx-auto max-w-3xl rounded-[32px] border border-white/10 bg-[#091221] p-7 sm:p-9">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2639,7 +3564,7 @@ function ReviewView({
           </div>
           <button onClick={nextQuestion} disabled={selectedAnswer === null || submitting} className="mt-7 w-full rounded-2xl px-6 py-4 font-black text-white transition disabled:opacity-40" style={{ background: `linear-gradient(135deg,${theme.accent},${theme.second})` }}>{submitting ? (ar ? "جاري التصحيح..." : "Grading...") : questionIndex === questions.length - 1 ? (ar ? "تسليم الامتحان وتصحيحه ✅" : "Submit and grade ✅") : (ar ? "السؤال التالي ←" : "Next question →")}</button>
         </div>
-      )}
+        )}
       {stage === "result" && result && (
         <div className="mx-auto max-w-2xl rounded-[32px] border border-white/10 bg-[#091221] p-8 text-center sm:p-12">
           <div className="text-7xl">{result.passed ? "🏆" : "📚"}</div>
@@ -2649,7 +3574,7 @@ function ReviewView({
           {result.passed ? <div className="mt-6 rounded-2xl border border-green-500/20 bg-green-500/10 p-5"><div className="text-xl font-black text-green-300">✅ {ar ? "كسبت XP لأنك أخطأت في سؤال واحد بحد أقصى" : "You earned XP because you missed at most one question"}</div><div className="mt-2 text-3xl font-black" style={{ color: theme.accent }}>+{result.xpAwarded} XP</div></div> : <div className="mt-6 rounded-2xl border border-amber-500/20 bg-amber-500/10 p-5 text-amber-200">{ar ? "أخطأت في سؤالين أو أكثر، لذلك لا توجد مكافأة. راجع المادة وجرب امتحانًا جديدًا." : "You missed two or more questions, so no XP was awarded. Review and try a new exam."}</div>}
           <div className="mt-7 flex flex-wrap justify-center gap-3"><button onClick={resetExam} className="rounded-2xl px-7 py-4 font-black text-white" style={{ background: `linear-gradient(135deg,${theme.accent},${theme.second})` }}>{ar ? "امتحان جديد" : "New exam"}</button><button onClick={() => go("home")} className="rounded-2xl border border-white/10 px-7 py-4 font-bold">{ar ? "العودة للرئيسية" : "Back home"}</button></div>
         </div>
-      )}
+        )}
     </PageShell>
   );
 }
@@ -2667,8 +3592,7 @@ function PlanView({
   go: (view: View) => void;
   notifications: boolean;
 }) {
-  const [wake, setWake] =
-    useState("07:00");
+  const [wake, setWake] = useState<string>("07:00");
   const [sleep, setSleep] =
     useState("22:00");
   const [schedule, setSchedule] =
@@ -2809,9 +3733,7 @@ function PlanView({
             value={wake}
             onChange={(e) =>
               setWake(
-                e.target.value
-              )
-            }
+                e.target.value)}
             className="mt-2 w-full rounded-2xl border border-white/10 bg-black/20 p-4"
           />
           <label className="mt-5 block font-bold">
@@ -2822,9 +3744,7 @@ function PlanView({
             value={sleep}
             onChange={(e) =>
               setSleep(
-                e.target.value
-              )
-            }
+                e.target.value)}
             className="mt-2 w-full rounded-2xl border border-white/10 bg-black/20 p-4"
           />
           <button
@@ -2855,8 +3775,7 @@ function PlanView({
             0 ? (
               <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-slate-500">
                 اضغط إنشاء الجدول.
-              </div>
-            ) : (
+              </div>) :
               schedule.map(
                 (item) => (
                   <div
@@ -2880,7 +3799,7 @@ function PlanView({
                   </div>
                 )
               )
-              )}
+          }
           </div>
         </div>
       </div>
@@ -2967,12 +3886,12 @@ function PremiumView({
               {ar ? "القيمة المعروضة هي ما أرجعه السيرفر للحساب. لا نحتسب خصومات جديدة من المتصفح، والسعر النهائي يحتاج سعر أساس محفوظ على السيرفر." : "This value comes from the server account. New discounts are not calculated in the browser, and the final price needs a server-configured base price."}
             </p>
           </div>
-        )}
+          )}
         {isOwner && (
           <div className="mt-5 rounded-2xl border border-green-400/20 bg-green-400/[0.07] p-4 font-bold text-green-200">
             ✅ {ar ? "كل الثيمات متاحة لك، ولا يظهر لك قفل Premium على الألوان." : "All themes are available to you, and Premium theme locks will not appear."}
           </div>
-        )}
+          )}
       </section>
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {premiumPlans.map((plan) => (
@@ -3046,7 +3965,7 @@ function SettingsView({
   logout: () => Promise<void>;
   go: (view: View) => void;
 }) {
-  const [name, setName] = useState(user.name);
+  const [name, setName] = useState<string>("");
   const [nickname, setNickname] = useState(String(user.profile?.nickname || ""));
   const [saving, setSaving] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -3256,15 +4175,12 @@ function SettingsView({
             })}
           </div>
         </div>
-      )}
+        )}
       {false && (
             <>
               <h2 className="text-3xl font-black">{ar ? "لغة مِفتاح" : "Miftah language"}</h2>
               <p className="mt-2 text-slate-500">{ar ? "غيّر اللغة من هنا؛ الاختيار يُحفظ من نظام اللغة الحالي." : "Change the interface language here."}</p>
               <div className="mt-7 grid gap-4 sm:grid-cols-2">
-                <button onClick={() => setLanguage("ar")} className="rounded-3xl border p-6 text-start transition" style={{ borderColor: ar ? theme.accent : "rgba(255,255,255,.1)", background: ar ? `${theme.accent}12` : "rgba(255,255,255,.02)" }}>
-                  <div className="text-3xl">🇪🇬</div><div className="mt-3 text-xl font-black">العربية</div><div className="mt-1 text-sm text-slate-500">{ar ? "اللغة الحالية" : "Arabic"}</div>
-                </button>
                 <button onClick={() => setLanguage("en")} className="rounded-3xl border p-6 text-start transition" style={{ borderColor: !ar ? theme.accent : "rgba(255,255,255,.1)", background: !ar ? `${theme.accent}12` : "rgba(255,255,255,.02)" }}>
                   <div className="text-3xl">🇬🇧</div><div className="mt-3 text-xl font-black">English</div><div className="mt-1 text-sm text-slate-500">{!ar ? "Current language" : "اللغة الحالية"}</div>
                 </button>
@@ -3276,7 +4192,7 @@ function SettingsView({
               <h2 className="text-3xl font-black">{ar ? "الإشعارات" : "Notifications"}</h2>
               <div className="mt-6 rounded-3xl border border-white/10 bg-white/[0.03] p-6"><div className="text-xl font-black">🔔 {ar ? "تنبيهات جدول المذاكرة" : "Study plan reminders"}</div><p className="mt-2 leading-7 text-slate-400">{ar ? "قسم الإشعارات جاهز لربط تنبيهات المتصفح وجدولك لاحقًا." : "The notifications area is ready to connect to browser reminders and your schedule."}</p><div className="mt-4 font-bold" style={{ color: notifications ? theme.accent : "#64748b" }}>{notifications ? (ar ? "مفعلة في إعدادات الواجهة" : "Enabled in the interface") : (ar ? "موقفة" : "Off")}</div></div>
             </div>
-          )}
+            )}
           {tab === "preferences" && (
             <>
               <h2 className="text-3xl font-black">{ar ? "تفضيلات مِفتاح" : "Miftah preferences"}</h2>
@@ -3293,7 +4209,7 @@ function SettingsView({
               <div className="mt-4 flex items-center justify-between gap-4 rounded-3xl border border-white/10 bg-white/[0.03] p-5"><div><div className="font-black">⏰ {ar ? "تذكير بالتركيز" : "Focus reminders"}</div><p className="mt-1 text-sm text-slate-400">{ar ? "احفظ اختيارك لتذكيرات جلسات المذاكرة." : "Save your focus-reminder preference."}</p></div><button role="switch" aria-checked={focusReminders} onClick={() => { const value = !focusReminders; setNotificationsEnabled(value); setFocusReminders(value); savePreference("focusReminders", value); }} className="rounded-full px-4 py-2 text-sm font-black" style={{ background: focusReminders ? theme.accent : "#334155", color: "white" }}>{focusReminders ? (ar ? "مفعلة" : "On") : (ar ? "موقفة" : "Off")}</button></div>
               <p className="mt-5 text-xs leading-6 text-slate-500">{ar ? "يتم حفظ التفضيلات دي على نفس المتصفح. تفعيل التذكيرات الفعلية وربط الهدف بسجل تقدمك هيكون خطوة منفصلة." : "These preferences are saved in this browser. Functional notifications and progress tracking will be connected separately."}</p>
             </>
-          )}
+            )}
         </div>
       </div>
     </PageShell>
@@ -3622,8 +4538,8 @@ function ReligionAndBooksSection({
   ar: boolean;
   go: (view: View) => void;
 }) {
-  // حالة قسم الدين الإسلامي (أحاديث / قرآن كريم / شات المعلم)
   const [selectedSurahNum, setSelectedSurahNum] = useState<number>(1);
+  // حالة قسم الدين الإسلامي (أحاديث / قرآن كريم / شات المعلم)
   // بيانات الشرح المشتركة للشات في الإسلامي والمسيحي
   const [gradeYear, setGradeYear] = useState<string>("");
   const [islamicTab, setIslamicTab] = useState<"hadiths" | "quran" | "chat">("hadiths");
@@ -3788,7 +4704,7 @@ function ReligionAndBooksSection({
             <div className="text-xs font-bold text-cyan-300">
               {ar ? "جاري شرح الدرس..." : "Explaining lesson..."}
             </div>
-          )}
+            )}
         </div>
         <div className="flex gap-3">
           <input
@@ -3969,10 +4885,10 @@ function ReligionAndBooksSection({
               </a>
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={() => printDynamicExamSheet()}
                 className="rounded-2xl border border-white/15 bg-white/5 px-5 py-3 font-black text-white transition hover:bg-white/10"
               >
-                {ar ? "طباعة الكتاب" : "Print Book"}
+                {ar ? "طباعة الامتحان الخاص بك" : "Print Your Exam"}
               </button>
               <button
                 type="button"
@@ -4089,7 +5005,11 @@ function EnjoySection({
   ar: boolean;
   go: (v: View) => void;
 }) {
-  const [enjoyTab, setEnjoyTab] = useState<"games" | "music">("games");
+  const [memoryCards, setMemoryCards] = useState<Array<any>>([]);
+  const [mathProblem, setMathProblem] = useState<{ q: string; ans: number }>({ q: "2 + 2", ans: 4 });
+  const [patternTarget, setPatternTarget] = useState<string>("⚡");
+  const [enjoyTab, setEnjoyTab] = useState<"listen" | "games" | "music">("games");
+  const [tracks, setTracks] = useState<Array<any>>([]);
   const [activeGame, setActiveGame] = useState<"reflex" | "memory" | "math" | "pattern">("reflex");
   // 1. لعبة ردود الأفعال والسرعة (Neon Reflex Arena)
   const [reflexScore, setReflexScore] = useState<number>(0);
@@ -4126,7 +5046,6 @@ function EnjoySection({
   }
   // 2. لعبة الذاكرة الذكية (Cyber Memory Match)
   const memorySymbols = ["⚡", "🔥", "🎮", "👑", "💎", "🚀"];
-  const [memoryCards, setMemoryCards] = useState<MemoryCard[]>(() => buildShuffledMemory());
   const [flippedIndices, setFlippedIndices] = useState<number[]>([]);
   const [memoryMoves, setMemoryMoves] = useState<number>(0);
   function buildShuffledMemory(): MemoryCard[] {
@@ -4182,7 +5101,6 @@ function EnjoySection({
     }
   }
   // 3. لعبة الحساب السريع (Speed Math Rush)
-  const [mathProblem, setMathProblem] = useState<{ q: string; ans: number }>(() => makeMathQuestion());
   const [mathInput, setMathInput] = useState<string>("");
   const [mathScore, setMathScore] = useState<number>(0);
   const [mathFeedback, setMathFeedback] = useState<string>("");
@@ -4215,7 +5133,6 @@ function EnjoySection({
   }
   // 4. لعبة الأنماط والتركيز (Pattern & Focus Blitz)
   const patternPool = ["🔵", "🟣", "🟢", "🟡", "🔴"];
-  const [patternTarget, setPatternTarget] = useState<string>("🟣");
   const [patternGrid, setPatternGrid] = useState<string[]>(() => makePatternGrid("🟣"));
   const [patternScore, setPatternScore] = useState<number>(0);
   function makePatternGrid(target: string): string[] {
@@ -4235,7 +5152,6 @@ function EnjoySection({
     setPatternGrid(makePatternGrid(nextTarget));
   }
   // مشغل الأغاني والمقاطع الصوتية (Enjoy Music & Audio Player)
-  const [tracks, setTracks] = useState<EnjoyTrack[]>(DEFAULT_ENJOY_TRACKS);
   const [currentTrackIdx, setCurrentTrackIdx] = useState<number>(0);
   const [customTitle, setCustomTitle] = useState<string>("");
   const [customUrl, setCustomUrl] = useState<string>("");
@@ -4389,7 +5305,7 @@ function EnjoySection({
                   })}
                 </div>
               </div>
-            )}
+              )}
             {activeGame === "memory" && (
               <div className="space-y-4 rounded-3xl border border-white/10 bg-[#081120]/90 p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -4433,7 +5349,7 @@ function EnjoySection({
                   })}
                 </div>
               </div>
-            )}
+              )}
             {activeGame === "math" && (
               <div className="space-y-4 rounded-3xl border border-white/10 bg-[#081120]/90 p-6">
                 <div className="flex items-center justify-between">
@@ -4467,7 +5383,7 @@ function EnjoySection({
                   <div className="text-center text-xs font-bold text-emerald-300">{mathFeedback}</div>
                 )}
               </div>
-            )}
+              )}
             {activeGame === "pattern" && (
               <div className="space-y-4 rounded-3xl border border-white/10 bg-[#081120]/90 p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -4492,8 +5408,8 @@ function EnjoySection({
                 </div>
               </div>
             )}
-          </div>
-        )}
+              </div>
+            )}
         {enjoyTab === "music" && (
           <div className="space-y-5 rounded-3xl border border-white/10 bg-[#081120]/90 p-6">
             <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#030712] p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -4592,7 +5508,7 @@ function EnjoySection({
               })}
             </div>
           </div>
-        )}
+            )}
       </div>
     </PageShell>
   );
@@ -4610,7 +5526,7 @@ function UnifiedAccountSettings({
   ar: boolean;
   go: (v: View) => void;
 }) {
-  const [nameInput, setNameInput] = useState<string>(user?.name || "");
+  const [nameInput, setNameInput] = useState<string>("");
   const [selectedRole, setSelectedRole] = useState<string>(user?.role || "student");
   const [currentPassword, setCurrentPassword] = useState<string>("");
   const [newPassword, setNewPassword] = useState<string>("");
@@ -4715,12 +5631,13 @@ function UnifiedAccountSettings({
           <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-4 text-sm font-black text-emerald-300">
             {statusMsg}
           </div>
-        )}
+          )}
         {errorMsg && (
           <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm font-black text-red-300">
             {errorMsg}
           </div>
-        )}
+          )}
+
         <div className="rounded-3xl border border-white/10 bg-[#081120]/90 p-6 space-y-5">
           <div className="text-lg font-black text-cyan-300">
             {ar ? "الاسم والرتبة" : "Name & Rank"}

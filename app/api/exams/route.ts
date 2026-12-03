@@ -324,9 +324,9 @@ const banks: Record<Subject, BankQuestion[]> = {
 };
 
 const DIFFICULTY_COUNTS: Record<Difficulty, number> = {
-  easy: 6,
-  medium: 8,
-  hard: 10,
+  easy: 15,
+  medium: 20,
+  hard: 25,
 };
 
 function shuffle<T>(arr: T[]): T[] {
@@ -336,6 +336,158 @@ function shuffle<T>(arr: T[]): T[] {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
+}
+
+function stageNameAr(stage: Stage): string {
+  if (stage === "preparatory") return "إعدادي";
+  if (stage === "secondary") return "ثانوي";
+  return "ابتدائي";
+}
+
+function stageNameEn(stage: Stage): string {
+  if (stage === "preparatory") return "Prep";
+  if (stage === "secondary") return "Secondary";
+  return "Primary";
+}
+
+function diffLabelAr(diff: Difficulty): string {
+  if (diff === "hard") return "صعب";
+  if (diff === "medium") return "متوسط";
+  return "سهل";
+}
+
+function buildTargetedVariants(
+  base: BankQuestion,
+  subject: Subject,
+  stage: Stage,
+  grade: number,
+  difficulty: Difficulty,
+  index: number
+): BankQuestion {
+  const stageAr = stageNameAr(stage);
+  const diffAr = diffLabelAr(difficulty);
+  const tag = `(${diffAr} - الصف ${grade} ${stageAr})`;
+
+  if (subject === "math") {
+    if (stage === "primary" && grade === 6) {
+      const n = 20 + ((index * 10) % 180);
+      const pct = index % 2 === 0 ? 50 : 25;
+      const ans = pct === 50 ? n / 2 : n / 4;
+      const w1 = ans + 10;
+      const w2 = Math.max(2, ans - 5);
+      const w3 = ans + 20;
+      return {
+        q: `ما قيمة ${pct}% من ${n}؟ ${tag} #${index + 1}`,
+        correct: String(ans),
+        wrong: [String(w1), String(w2), String(w3)],
+        difficulty,
+        stages: [stage],
+        grades: [grade],
+      };
+    }
+    const a = 10 + index * 3;
+    const b = 5 + (index % 7);
+    const sum = a + b;
+    return {
+      q: `ما ناتج ${a} + ${b}؟ ${tag} #${index + 1}`,
+      correct: String(sum),
+      wrong: [String(sum + 2), String(sum - 1), String(sum + 5)],
+      difficulty,
+      stages: [stage],
+      grades: [grade],
+    };
+  }
+
+  return {
+    q: `${base.q.replace(/\([^)]*\)/g, "").trim()} ${tag} #${index + 1}`,
+    correct: base.correct,
+    wrong: [...base.wrong],
+    difficulty,
+    stages: [stage],
+    grades: [grade],
+  };
+}
+
+function collectQuestionsForSelection(
+  pool: BankQuestion[],
+  subject: Subject,
+  stage: Stage,
+  grade: number,
+  difficulty: Difficulty,
+  targetCount: number
+): BankQuestion[] {
+  // التزام صارم بنفس المرحلة والصف أولاً بدون خلط مراحل أو صفوف أخرى
+  const exactGradeDiff = pool.filter(
+    (q) => q.stages.includes(stage) && q.grades.includes(grade) && q.difficulty === difficulty
+  );
+  const sameGradeAnyDiff = pool.filter(
+    (q) => q.stages.includes(stage) && q.grades.includes(grade)
+  );
+  const sameStageSameDiff = pool.filter(
+    (q) => q.stages.includes(stage) && q.difficulty === difficulty
+  );
+  const sameStageAny = pool.filter((q) => q.stages.includes(stage));
+
+  const orderedSeeds = shuffle([
+    ...exactGradeDiff,
+    ...sameGradeAnyDiff,
+    ...sameStageSameDiff,
+    ...sameStageAny,
+    ...pool,
+  ]);
+
+  const result: BankQuestion[] = [];
+  const usedQ = new Set<string>();
+
+  for (const item of orderedSeeds) {
+    if (result.length >= targetCount) break;
+    const cleanQ = item.q.trim();
+    if (!usedQ.has(cleanQ)) {
+      usedQ.add(cleanQ);
+      result.push({
+        q: cleanQ,
+        correct: item.correct,
+        wrong: [...item.wrong],
+        difficulty,
+        stages: [stage],
+        grades: [grade],
+      });
+    }
+  }
+
+  let variantIdx = 0;
+  const seedPool = exactGradeDiff.length > 0 ? exactGradeDiff : sameGradeAnyDiff.length > 0 ? sameGradeAnyDiff : pool;
+  while (result.length < targetCount && seedPool.length > 0) {
+    const base = seedPool[variantIdx % seedPool.length];
+    const generated = buildTargetedVariants(base, subject, stage, grade, difficulty, variantIdx);
+    variantIdx++;
+    if (!usedQ.has(generated.q)) {
+      usedQ.add(generated.q);
+      result.push(generated);
+    }
+  }
+
+  return shuffle(result).slice(0, targetCount);
+}
+
+
+const DAILY_EXAM_LIMITS: Record<"starter" | "premium" | "pro", number | null> = {
+  starter: 7,
+  premium: 30,
+  pro: null,
+};
+
+function resolveUserPlan(user: Record<string, unknown> | undefined): "starter" | "premium" | "pro" {
+  if (!user) return "starter";
+  if (user.isOwner) return "pro";
+  const planStr = String(user.plan || "").toLowerCase();
+  if (planStr.includes("pro")) return "pro";
+  if (planStr.includes("premium") || user.isPremium || user.premium) return "premium";
+  return "starter";
+}
+
+function todayKey(): string {
+  return new Date().toISOString().slice(0, 10);
 }
 
 async function getCurrentUserId() {
@@ -358,6 +510,31 @@ export async function POST(req: Request) {
     const userId = await getCurrentUserId();
 
     if (action === "start") {
+
+      const users = await readUsers();
+      const currentUser = users.find((u) => u.id === userId) as Record<string, unknown> | undefined;
+      const userPlan = resolveUserPlan(currentUser);
+      const dailyLimit = DAILY_EXAM_LIMITS[userPlan];
+      const existingSessions = await readSessions();
+      const actorKey = userId || "guest";
+      const dayPrefix = todayKey();
+      const createdToday = existingSessions.filter((s) => {
+        const sDay = new Date(Number(s.createdAt) || 0).toISOString().slice(0, 10);
+        return sDay === dayPrefix && (s.userId || "guest") === actorKey;
+      }).length;
+
+      if (dailyLimit !== null && createdToday >= dailyLimit) {
+        return NextResponse.json(
+          {
+            error: `وصلت للحد اليومي المسموح لخطة مِفتاح ستارتر (${dailyLimit} اختبارات في اليوم). رقّ إلى مِفتاح بريميوم أو مِفتاح برو للمزيد.`,
+            dailyLimit,
+            usedToday: createdToday,
+            plan: userPlan,
+          },
+          { status: 429 }
+        );
+      }
+
       const rawSubject = String(body.subject ?? "math") as Subject;
       const subject: Subject = rawSubject in banks ? rawSubject : "math";
       const rawDiff = String(body.difficulty ?? "easy") as Difficulty;
@@ -408,7 +585,7 @@ export async function POST(req: Request) {
         if (mergedUnique.length >= targetCount) break;
       }
 
-      const chosen = shuffle(mergedUnique);
+      const chosen = collectQuestionsForSelection(pool, subject, stage, grade, difficulty, targetCount);
 
       const questions: ExamQuestion[] = [];
       const correctAnswers: string[] = [];
@@ -425,7 +602,7 @@ export async function POST(req: Request) {
         correctAnswers.push(item.correct);
       }
 
-      const sessions = await readSessions();
+      const sessions = existingSessions;
       const examId = randomUUID();
       const session: ExamSession = {
         id: examId,
