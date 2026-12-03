@@ -36,7 +36,7 @@ type View =
   | "premium"
   | "settings";
 type SettingsTab =
-  | "account"
+  | "account" | "premium"
   | "password"
   | "themes"
   | "language"
