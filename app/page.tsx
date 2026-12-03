@@ -1590,6 +1590,8 @@ export default function HomePage() {
       />
     );
   }
+
+  if ((view as string) === "ai") {
     return (
       <main dir="rtl" className="min-h-screen bg-[#030712] text-white">
         <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
