@@ -64,12 +64,9 @@ export default function LoginPage() {
   }
 
   function handleSocialAuth(provider: "Google" | "Facebook") {
-    setError("");
-    setInfo(
-      provider === "Google"
-        ? "مسار تسجيل الدخول بحساب Google جاهز في الواجهة — اربط نقطة /api/auth/google لإتمام المصادقة."
-        : "مسار تسجيل الدخول بحساب Facebook جاهز في الواجهة — اربط نقطة /api/auth/facebook لإتمام المصادقة."
-    );
+    if (typeof window !== "undefined") {
+      window.location.href = provider === "Google" ? "/api/auth/google" : "/api/auth/facebook";
+    }
   }
 
   return (
